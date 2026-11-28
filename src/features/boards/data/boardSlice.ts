@@ -129,9 +129,10 @@ const boardSlice = createSlice({
   name: 'board',
   initialState,
   reducers: {
-    setBoard: (state, action) => {
+    setBoard: (state, action: PayloadAction<IBoard | null>) => {
       state.board = action.payload;
     },
+    clearBoard: () => initialState,
   },
   selectors: {
     selectCardById: (state, cardId?: string): ICard | null => {
@@ -159,6 +160,6 @@ const boardSlice = createSlice({
   },
 });
 
-export const { setBoard } = boardSlice.actions;
+export const { setBoard, clearBoard } = boardSlice.actions;
 export const { selectCardById, selectLists } = boardSlice.selectors;
 export default boardSlice.reducer;

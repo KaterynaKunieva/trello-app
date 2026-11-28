@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { UpdateBoardDto } from '../types/BoardDtos';
@@ -19,7 +19,6 @@ export type UseBoardReturn = {
   board: IBoard | null;
   isLoading: boolean;
   error: string | null;
-  fetchBoard: () => Promise<void>;
   updateBoard: (data: UpdateBoardDto) => Promise<void>;
   deleteBoard: () => Promise<void>;
   createList: (dto: CreateListDto) => Promise<void>;
@@ -45,6 +44,13 @@ export function useBoard(boardId: Id): UseBoardReturn {
       toast.error(`Error downloading board: ${extractErrorMessage(err)}`);
     }
   }, [boardId, dispatch]);
+
+  useEffect(() => {
+    fetchBoard();
+    return () => {
+      dispatch(boardActions.clearBoard());
+    };
+  }, [fetchBoard, dispatch]);
 
   const executeOptimisticUpdate = async (
     optimisticUpdate: (prev: IBoard) => IBoard,
@@ -319,7 +325,6 @@ export function useBoard(boardId: Id): UseBoardReturn {
     board,
     isLoading,
     error,
-    fetchBoard,
     updateBoard,
     deleteBoard,
     createList,

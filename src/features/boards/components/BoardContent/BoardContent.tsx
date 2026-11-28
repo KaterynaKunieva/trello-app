@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import classes from './boardContent.module.scss';
 import Button from '../../../../common/components/UI/Button/Button';
 import Loader from '../../../../common/components/UI/Loader/Loader';
@@ -12,15 +12,11 @@ import BoardLists from '../BoardLists/BoardLists';
 import useModalsContext from '../../hooks/useModalsContext';
 
 function BoardContent(): React.JSX.Element {
-  const { updateBoard, fetchBoard, isLoading, error, board: boardData } = useBoardContext();
+  const { updateBoard, isLoading, error, board: boardData } = useBoardContext();
 
   const { isBoardDeleting, openCreateListModal, openDeleteBoardModal } = useModalsContext();
 
   const editForm = useEditForm<UpdateBoardDto>(boardData ?? DEFAULT_VALUES, VALIDATION_RULES, updateBoard);
-
-  useEffect(() => {
-    fetchBoard();
-  }, [fetchBoard]);
 
   const backgroundValue = useMemo(
     (): string => getCssBackground(editForm.values.custom?.background || boardData?.custom.background || ''),

@@ -8,8 +8,8 @@ const VALIDATION_RULES = {
     rules: {
       required: true,
       pattern: {
-        value: /^[A-Za-z_.-\s]+$/,
-        message: 'Allowed symbols in title: A-Z, a-z, -._',
+        value: /^[A-Za-zА-Яа-яІіЇїЄєҐґ\d_.\s-]+$/,
+        message: 'Allowed symbols in title: letters, numbers and -._',
       },
     },
   },
