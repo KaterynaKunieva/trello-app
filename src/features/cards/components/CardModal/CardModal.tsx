@@ -7,7 +7,7 @@ import Input from '../../../../common/components/UI/Input/Input';
 import Button from '../../../../common/components/UI/Button/Button';
 import { useAppSelector } from '../../../../app/hooks';
 import { selectCardById, selectLists } from '../../../boards/data/boardSlice';
-import { useBoard } from '../../../boards/hooks/useBoard';
+import useBoardContext from '../../../boards/hooks/useBoardContext';
 import useEditForm from '../../../../common/hooks/useEditForm/useEditForm';
 import { VALIDATION_RULES } from '../../data/cardValidation';
 import { UpdateCardDto } from '../../types/CardDtos';
@@ -20,7 +20,7 @@ const CURRENT_MOCK_USER = 'ME';
 function CardModal(): React.JSX.Element | null {
   const { board_id: boardId = '', card_id: cardId } = useParams<{ board_id: string; card_id: string }>();
   const navigate = useNavigate();
-  const { board: boardData, updateCard, updateCardPosition } = useBoard(boardId);
+  const { board: boardData, updateCard, updateCardPosition } = useBoardContext();
   const card = useAppSelector((state) => selectCardById(state, cardId));
   const lists = useAppSelector(selectLists);
   const [members, setMembers] = useState<string[]>(INITIAL_MOCK_USERS);

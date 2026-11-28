@@ -1,18 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Id } from '../../../common/interfaces/common';
 import { CreateListDto } from '../../lists/types/ListDtos';
 import { CreateCardDto } from '../../cards/types/CardDtos';
-import { BoardModalsProps } from '../components/BoardModals/BoardModals';
+import useBoardContext from './useBoardContext';
 
-export interface BoardModalActions {
-  createList: (dto: CreateListDto) => Promise<void>;
-  deleteBoard: () => Promise<void>;
-  deleteList: (id: Id) => Promise<void>;
-  createCard: (dto: CreateCardDto) => Promise<void>;
-  deleteCard: (id: Id) => Promise<void>;
-}
-
-export interface UseBoardModalsReturn {
+export type ModalsState = {
   openCreateListModal: () => void;
   openCreateCardModal: (listId: Id) => void;
   openDeleteBoardModal: () => void;
@@ -21,10 +13,38 @@ export interface UseBoardModalsReturn {
   isBoardDeleting: boolean;
   isListDeleting: boolean;
   isCardDeleting: boolean;
-  modalProps: BoardModalsProps;
+};
+
+export interface UseBoardModalsReturn {
+  state: ModalsState;
+  modalProps: {
+    isCreateListOpen: boolean;
+    onCloseCreateList: () => void;
+    onCreateList: (data: CreateListDto) => Promise<void>;
+
+    isCreateCardOpen: boolean;
+    onCloseCreateCard: () => void;
+    onCreateCard: (data: CreateCardDto) => Promise<void>;
+
+    isDeleteBoardOpen: boolean;
+    onCloseDeleteBoard: () => void;
+    onConfirmDeleteBoard: () => Promise<void>;
+    isDeleteBoardLoading: boolean;
+
+    isDeleteListOpen: boolean;
+    onCloseDeleteList: () => void;
+    onConfirmDeleteList: () => Promise<void>;
+    isDeleteListLoading: boolean;
+
+    isDeleteCardOpen: boolean;
+    onCloseDeleteCard: () => void;
+    onConfirmDeleteCard: () => Promise<void>;
+    isDeleteCardLoading: boolean;
+  };
 }
 
-export function useBoardModals(board: BoardModalActions): UseBoardModalsReturn {
+export function useBoardModals(): UseBoardModalsReturn {
+  const { createList, deleteBoard, deleteList, createCard, deleteCard } = useBoardContext();
   const [isCreateListModalOpen, setIsCreateListModalOpen] = useState(false);
   const [newCardListId, setNewCardListId] = useState<Id | null>(null);
 
@@ -39,7 +59,7 @@ export function useBoardModals(board: BoardModalActions): UseBoardModalsReturn {
   const handleDeleteBoard = async (): Promise<void> => {
     setIsBoardDeleting(true);
     try {
-      await board.deleteBoard();
+      await deleteBoard();
     } finally {
       setIsBoardDeleting(false);
     }
@@ -48,7 +68,7 @@ export function useBoardModals(board: BoardModalActions): UseBoardModalsReturn {
   const handleDeleteList = async (): Promise<void> => {
     setIsListDeleting(true);
     try {
-      await board.deleteList(listIdToDelete);
+      await deleteList(listIdToDelete);
     } finally {
       setIsListDeleting(false);
     }
@@ -57,30 +77,50 @@ export function useBoardModals(board: BoardModalActions): UseBoardModalsReturn {
   const handleDeleteCard = async (): Promise<void> => {
     setIsCardDeleting(true);
     try {
-      await board.deleteCard(cardIdToDelete);
+      await deleteCard(cardIdToDelete);
     } finally {
       setIsCardDeleting(false);
     }
   };
 
   const handleCreateList = async (data: CreateListDto): Promise<void> => {
-    await board.createList(data);
+    await createList(data);
   };
 
   const handleCreateCard = async (data: CreateCardDto): Promise<void> => {
     if (newCardListId === null) return;
-    await board.createCard({ ...data, list_id: newCardListId });
+    await createCard({ ...data, list_id: newCardListId });
   };
 
+  const openCreateListModal = useCallback((): void => setIsCreateListModalOpen(true), []);
+  const openCreateCardModal = useCallback((listId: Id): void => setNewCardListId(listId), []);
+  const openDeleteBoardModal = useCallback((): void => setIsDeleteBoardModalOpen(true), []);
+
+  const state = useMemo(
+    () => ({
+      openCreateListModal,
+      openCreateCardModal,
+      openDeleteBoardModal,
+      setListIdToDelete,
+      setCardIdToDelete,
+      isBoardDeleting,
+      isListDeleting,
+      isCardDeleting,
+    }),
+    [
+      openCreateListModal,
+      openCreateCardModal,
+      openDeleteBoardModal,
+      setListIdToDelete,
+      setCardIdToDelete,
+      isBoardDeleting,
+      isListDeleting,
+      isCardDeleting,
+    ]
+  );
+
   return {
-    openCreateListModal: (): void => setIsCreateListModalOpen(true),
-    openCreateCardModal: (listId: Id): void => setNewCardListId(listId),
-    openDeleteBoardModal: (): void => setIsDeleteBoardModalOpen(true),
-    setListIdToDelete,
-    setCardIdToDelete,
-    isBoardDeleting,
-    isListDeleting,
-    isCardDeleting,
+    state,
     modalProps: {
       isCreateListOpen: isCreateListModalOpen,
       onCloseCreateList: (): void => setIsCreateListModalOpen(false),

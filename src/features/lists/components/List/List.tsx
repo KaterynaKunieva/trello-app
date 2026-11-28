@@ -6,21 +6,18 @@ import Button from '../../../../common/components/UI/Button/Button';
 import { DeleteButton } from '../../../../common/components/icons';
 import ICard from '../../../cards/types/ICard';
 import { UpdateListDto } from '../../types/ListDtos';
-import { UpdateCardDto } from '../../../cards/types/CardDtos';
 import Editable from '../../../../common/components/UI/Editable/Editable';
 import Draggable from '../../../dnd/components/Draggable/Draggable';
 import { Coordinates, UseDragReturn } from '../../../dnd/DragNDrop';
 import Placeholder from '../../../../common/components/UI/Placeholder/Placeholder';
-import { Id } from '../../../../common/interfaces/common';
 import useEditForm from '../../../../common/hooks/useEditForm/useEditForm';
 import { getPartialObjByPath } from '../../../../common/utils/objects';
 import { VALIDATION_RULES } from '../../data/listValidation';
+import useBoardContext from '../../../boards/hooks/useBoardContext';
+import useModalsContext from '../../../boards/hooks/useModalsContext';
 
 interface Props {
   list: IList;
-  onUpdateTitle: (data: UpdateListDto) => Promise<void>;
-  onDeleteList: (id: Id) => void;
-  isDeleting: boolean;
   isDraggingAllowed: boolean;
   isCardDragAllowed?: boolean;
   registerList: (node: HTMLDivElement | null) => void;
@@ -28,17 +25,10 @@ interface Props {
   onDragCb: (coord: Coordinates) => void;
   isDraggingOver?: boolean;
   cardUseDrag: UseDragReturn<ICard, IList>;
-  isCardDeleting: boolean;
-  onDeleteCard: (id: Id) => void;
-  onUpdateCard: (data: UpdateCardDto) => Promise<void>;
-  openCreateCardModal: () => void;
 }
 
 function List({
   list,
-  onUpdateTitle,
-  onDeleteList,
-  isDeleting = false,
   isDraggingAllowed = false,
   isCardDragAllowed = true,
   registerList,
@@ -46,20 +36,17 @@ function List({
   onDragCb,
   isDraggingOver = false,
   cardUseDrag,
-  isCardDeleting,
-  onDeleteCard,
-  onUpdateCard,
-  openCreateCardModal,
 }: Readonly<Props>): React.JSX.Element {
   const isCardDraggingOver = cardUseDrag.isDragging && cardUseDrag.targetContainerId === list.id;
+  const { updateList } = useBoardContext();
+  const { setListIdToDelete, isBoardDeleting, isListDeleting, openCreateCardModal } = useModalsContext();
+  const isDeleting = isListDeleting || isBoardDeleting;
 
   const renderCard = (card: ICard, i?: number): React.JSX.Element => {
     const isLastItem = i !== undefined && i === list.cards.length - 1;
     const isLastPlaceholder = cardUseDrag.placeholderIndex === list.cards.length;
 
-    const cardJSX = (
-      <Card key={card.id} card={card} onDelete={onDeleteCard} onUpdate={onUpdateCard} isDeleting={isCardDeleting} />
-    );
+    const cardJSX = <Card key={card.id} card={card} />;
 
     return (
       <React.Fragment key={card.id}>
@@ -102,7 +89,7 @@ function List({
   } = useEditForm<UpdateListDto>(
     { id: list.id, title: list.title },
     getPartialObjByPath(VALIDATION_RULES, 'title'),
-    onUpdateTitle
+    async (data): Promise<void> => updateList(list.id, data)
   );
 
   const renderCardsContent = (): React.ReactNode => {
@@ -132,13 +119,13 @@ function List({
         </Editable>
         <DeleteButton
           disabled={isDeleting || isEditing}
-          onClick={(): void => onDeleteList(list.id)}
+          onClick={(): void => setListIdToDelete(list.id)}
           className={classes.deleteBtn}
         />
       </div>
 
       {renderCardsContent()}
-      <Button disabled={isDeleting} className={classes.addButton} onClick={openCreateCardModal}>
+      <Button disabled={isDeleting} className={classes.addButton} onClick={(): void => openCreateCardModal(list.id)}>
         Add a card
       </Button>
     </>

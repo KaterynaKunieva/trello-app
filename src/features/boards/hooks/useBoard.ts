@@ -15,7 +15,7 @@ import { extractErrorMessage } from '../../../common/utils/errors';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import * as boardActions from '../data/boardSlice';
 
-type ReturnType = {
+export type UseBoardReturn = {
   board: IBoard | null;
   isLoading: boolean;
   error: string | null;
@@ -32,7 +32,7 @@ type ReturnType = {
   updateCard: (data: UpdateCardDto) => Promise<void>;
 };
 
-export function useBoard(boardId: Id): ReturnType {
+export function useBoard(boardId: Id): UseBoardReturn {
   const navigate = useNavigate();
 
   const dispatch = useAppDispatch();
