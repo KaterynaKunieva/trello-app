@@ -15,7 +15,7 @@
 }
 .container {
   width: 350px;
-  max-width: 100%;
+  max-width: calc(100% - 25px);
 }
 .form {
   width: 100%;
@@ -29,5 +29,22 @@
   text-align: center;
   a {
     text-decoration: underline;
+  }
+}
+.complexityBar {
+  display: flex;
+  gap: 5px;
+  .complexityColor {
+    height: 5px;
+    opacity: 0.2;
+    border: 1px solid black;
+    transition: opacity 0.5s;
+  }
+  .isFilled .complexityColor {
+    opacity: 1;
+  }
+  .complexityLabel {
+    text-align: center;
+    margin-top: 2px;
   }
 }

@@ -28,3 +28,16 @@
     display: inline-block;
   }
 }
+.iconContainer {
+  position: relative;
+  & .iconRight {
+    cursor: pointer;
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    transform: translateY(-50%);
+  }
+  & .input {
+    padding-right: 30px;
+  }
+}

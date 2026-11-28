@@ -2,6 +2,8 @@ function isObject(item: unknown): item is Record<string, unknown> {
   return Boolean(item && typeof item === 'object' && !Array.isArray(item));
 }
 
+// todo: use prototypes?
+
 // get value by dot-notation path (e.g. custom.color => {custom: {color: ...}})
 function getByPath<TValue = string, TObj extends Record<string, unknown> = Record<string, unknown>>(
   obj: TObj,

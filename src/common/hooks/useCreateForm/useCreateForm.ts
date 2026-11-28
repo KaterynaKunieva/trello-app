@@ -2,6 +2,7 @@ import { useState, SyntheticEvent, ChangeEvent, FocusEvent } from 'react';
 import { useFormData, FormConfig } from '../useFormData';
 import { FormElement, ValidationErrors } from '../useFormData/types';
 
+// todo: not create?
 function useCreateForm<T extends Record<string, unknown>>(
   initialValues: T,
   config: FormConfig<T>,

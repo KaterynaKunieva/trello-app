@@ -1,13 +1,17 @@
+type WithCustomMessage<T> =
+  | T
+  | {
+      value: T;
+      message: string;
+    };
+
 interface InputValidationRules {
   required?: boolean;
   min?: number;
   max?: number;
-  pattern?:
-    | RegExp
-    | {
-        value: RegExp;
-        message: string;
-      };
+  pattern?: WithCustomMessage<RegExp>;
+  isEqualTo?: WithCustomMessage<string>;
+  validate?: WithCustomMessage<(val: string) => boolean>;
 }
 
 type FormElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
