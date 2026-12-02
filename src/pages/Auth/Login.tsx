@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import classes from './auth.module.scss';
 import { useAppDispatch } from '../../app/hooks';
 import useCreateForm from '../../common/hooks/useCreateForm/useCreateForm';
-import { DEFAULT_LOGIN_VALUES, VALIDATION_RULES } from '../../features/auth/data/auth.validation';
+import { DEFAULT_LOGIN_VALUES, LOGIN_VALIDATION_RULES } from '../../features/auth/data/auth.validation';
 import { CredentialsDto } from '../../features/auth/types/auth.dto';
 import { login } from '../../features/auth/data/auth.slice';
 import Input from '../../common/components/UI/Input/Input';
@@ -13,7 +13,7 @@ function Login(): React.JSX.Element {
   const dispatch = useAppDispatch();
   const { values, errors, isValidForm, isLoading, onInputChange, onBlur, submit } = useCreateForm(
     DEFAULT_LOGIN_VALUES,
-    VALIDATION_RULES,
+    LOGIN_VALIDATION_RULES,
     async (data: CredentialsDto): Promise<void> => {
       await dispatch(login(data));
     }

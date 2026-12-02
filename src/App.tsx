@@ -7,6 +7,7 @@ import CardModal from './features/cards/components/CardModal/CardModal';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import ProtectedRoute from './features/auth/components/ProtectedRoute/ProtectedRoute';
+import GuestRoute from './features/auth/components/GuestRoute/GuestRoute';
 
 function App(): React.JSX.Element {
   return (
@@ -19,8 +20,10 @@ function App(): React.JSX.Element {
             </Route>
             <Route path="/" element={<Home />} />
           </Route>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route element={<GuestRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Router>

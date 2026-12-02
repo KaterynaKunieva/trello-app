@@ -7,6 +7,8 @@ type WithCustomMessage<T> =
 
 interface InputValidationRules {
   required?: boolean;
+  // trim string value before validation and on submit; true by default
+  trim?: boolean;
   min?: number;
   max?: number;
   pattern?: WithCustomMessage<RegExp>;

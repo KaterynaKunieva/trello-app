@@ -22,6 +22,7 @@ export function useFormData<T extends Record<string, unknown>>(
   isValidForm: boolean;
   validateField: (name: string) => boolean;
   validateForm: () => boolean;
+  getSanitizedValues: () => T;
   onInputChange: (e?: ChangeEvent<FormElement>, el?: { name: string; type: string; value: string }) => Promise<void>;
   onBlur: (e: FocusEvent<FormElement>) => void;
   getPartialValue: (name: string) => T;
@@ -65,70 +66,76 @@ export function useFormData<T extends Record<string, unknown>>(
     return isValid;
   }, [errors]);
 
-  const validateField = (name: string): boolean => {
-    const { rules } = getByPath<{ rules: InputValidationRules }>(config, name);
+  // value as it will be validated and submitted (respects `trim` rule)
+  const getNormalizedValue = (name: string): string => {
+    const { rules } = getByPath<{ rules?: InputValidationRules }>(config, name);
     const rawValue = getByPath(values, name);
-    const value = typeof rawValue === 'string' ? rawValue.trim() : rawValue;
+    return typeof rawValue === 'string' && rules?.trim !== false ? rawValue.trim() : rawValue;
+  };
+
+  // returns the first broken rule's message or null
+  const getFieldError = (name: string, rules: InputValidationRules): string | null => {
+    const value = getNormalizedValue(name);
+
+    if (rules.required && isEmptyValue(value)) {
+      return `${name} is required`;
+    }
+
+    if (rules.pattern) {
+      const pattern = rules.pattern instanceof RegExp ? rules.pattern : rules.pattern.value;
+      const message = rules.pattern instanceof RegExp ? `Invalid ${name}` : rules.pattern.message;
+      if (!pattern.test(value)) {
+        return message;
+      }
+    }
+
+    if (rules.isEqualTo) {
+      const targetName = typeof rules.isEqualTo === 'object' ? rules.isEqualTo.value : rules.isEqualTo;
+      if (getNormalizedValue(targetName) !== value) {
+        return typeof rules.isEqualTo === 'object' ? rules.isEqualTo.message : `${name} must be equal to ${targetName}`;
+      }
+    }
+
+    if (rules.validate) {
+      const validator = typeof rules.validate === 'object' ? rules.validate.value : rules.validate;
+      if (!validator(value)) {
+        return typeof rules.validate === 'object' ? rules.validate.message : 'Invalid value';
+      }
+    }
+
+    if (typeof rules.min === 'number' && Number(value) < rules.min) {
+      return `${name} must be at least ${rules.min}`;
+    }
+
+    if (typeof rules.max === 'number' && Number(value) > rules.max) {
+      return `${name} must be at most ${rules.max}`;
+    }
+
+    return null;
+  };
+
+  const validateField = (name: string): boolean => {
+    const { rules } = getByPath<{ rules?: InputValidationRules }>(config, name);
 
     if (!rules) {
       return true;
     }
 
-    let isValid = true;
+    const error = getFieldError(name, rules);
+    setFieldError(name, error ?? '');
+    return error === null;
+  };
 
-    if (rules.required && isEmptyValue(value)) {
-      setErrors((prev) => setByPath(prev, name, `${name} is required`));
-      isValid = false;
-    } else if (rules.pattern) {
-      let pattern: RegExp;
-      let message: string;
-      if (rules.pattern instanceof RegExp) {
-        pattern = rules.pattern;
-        message = `Invalid ${name}`;
-      } else {
-        pattern = rules.pattern.value;
-        message = rules.pattern.message;
+  // copy of values where every string with a rule is trimmed (unless `trim: false`)
+  const getSanitizedValues = (): T => {
+    let result = values;
+    applyToAllValues(values, (path) => {
+      const { rules } = getByPath<{ rules?: InputValidationRules }>(config, path);
+      if (rules) {
+        result = setByPath(result, path, getNormalizedValue(path));
       }
-      if (!pattern.test(value)) {
-        setErrors((prev) => setByPath(prev, name, message));
-        isValid = false;
-      }
-    } else if (
-      rules.isEqualTo &&
-      values[typeof rules.isEqualTo === 'object' ? rules.isEqualTo.value : rules.isEqualTo] !== value
-    ) {
-      isValid = false;
-      setErrors((prev) =>
-        setByPath(
-          prev,
-          name,
-          typeof rules.isEqualTo === 'object' ? rules.isEqualTo.message : `${name} must be equal to ${rules.isEqualTo}`
-        )
-      );
-    } else if (rules.validate) {
-      if (!(typeof rules.validate === 'object' ? rules.validate.value(value) : rules.validate(value))) {
-        isValid = false;
-      }
-      setErrors((prev) =>
-        setByPath(prev, name, typeof rules.validate === 'object' ? rules.validate.message : `Invalid value`)
-      );
-    }
-
-    if (typeof rules?.min === 'number' && Number(value) < rules.min) {
-      isValid = false;
-      setErrors((prev) => setByPath(prev, name, `${name} must be at least ${rules.min}`));
-    }
-
-    if (typeof rules?.max === 'number' && Number(value) > rules.max) {
-      isValid = false;
-      setErrors((prev) => setByPath(prev, name, `${name} must be at most ${rules.max}`));
-    }
-
-    if (isValid) {
-      setFieldError(name, '');
-    }
-
-    return isValid;
+    });
+    return result;
   };
 
   const validateForm = (): boolean => {
@@ -173,8 +180,9 @@ export function useFormData<T extends Record<string, unknown>>(
     const fieldName = e.target.name;
     validateField(fieldName);
     applyToAllValues(values, (path) => {
-      const { rules } = getByPath<{ rules: InputValidationRules }>(config, path);
+      const { rules } = getByPath<{ rules?: InputValidationRules }>(config, path);
       const isConnectedValidation =
+        rules?.isEqualTo !== undefined &&
         (typeof rules.isEqualTo === 'object' ? rules.isEqualTo.value : rules.isEqualTo) === fieldName;
       if (isConnectedValidation && !isEmptyValue(getByPath(values, path))) {
         validateField(path);
@@ -188,6 +196,7 @@ export function useFormData<T extends Record<string, unknown>>(
     isValidForm,
     validateField,
     validateForm,
+    getSanitizedValues,
     onInputChange,
     onBlur,
     getPartialValue,

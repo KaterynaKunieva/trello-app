@@ -16,7 +16,10 @@ function useCreateForm<T extends Record<string, unknown>>(
   onBlur: (e: FocusEvent<FormElement>) => void;
   submit: (e?: SyntheticEvent) => Promise<void>;
 } {
-  const { values, errors, onInputChange, onBlur, validateForm, isValidForm } = useFormData<T>(initialValues, config);
+  const { values, errors, onInputChange, onBlur, validateForm, getSanitizedValues, isValidForm } = useFormData<T>(
+    initialValues,
+    config
+  );
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -28,7 +31,7 @@ function useCreateForm<T extends Record<string, unknown>>(
 
     setIsLoading(true);
     try {
-      await request(values);
+      await request(getSanitizedValues());
     } finally {
       setIsLoading(false);
     }

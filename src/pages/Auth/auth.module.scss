@@ -34,6 +34,7 @@
 .complexityBar {
   display: flex;
   gap: 5px;
+  margin-bottom: 10px;
   .complexityColor {
     height: 5px;
     opacity: 0.2;
@@ -46,5 +47,13 @@
   .complexityLabel {
     text-align: center;
     margin-top: 2px;
+  }
+  .complexityPart {
+    flex: 1;
+  }
+  @each $level in (weak, medium, strong, very-strong) {
+    .complexityPart[data-level='#{$level}'] .complexityColor {
+      background: get('password-#{$level}');
+    }
   }
 }

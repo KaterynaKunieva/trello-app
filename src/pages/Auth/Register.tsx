@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import classes from './auth.module.scss';
 import Input from '../../common/components/UI/Input/Input';
@@ -7,7 +7,7 @@ import useCreateForm from '../../common/hooks/useCreateForm/useCreateForm';
 import {
   DEFAULT_REGISTER_VALUES,
   RegisterForm,
-  VALIDATION_RULES,
+  REGISTER_VALIDATION_RULES,
   getPasswordLevel,
   PASSWORD_LEVELS,
 } from '../../features/auth/data/auth.validation';
@@ -18,7 +18,7 @@ function Register(): React.JSX.Element {
   const dispatch = useAppDispatch();
   const { values, errors, isValidForm, isLoading, onInputChange, onBlur, submit } = useCreateForm(
     DEFAULT_REGISTER_VALUES,
-    VALIDATION_RULES,
+    REGISTER_VALIDATION_RULES,
     async (data: RegisterForm): Promise<void> => {
       await dispatch(
         register({
@@ -29,10 +29,7 @@ function Register(): React.JSX.Element {
     }
   );
 
-  const [pwdLevel, setPwdLevel] = useState(-1);
-  useEffect(() => {
-    setPwdLevel(getPasswordLevel(values.password));
-  }, [values.password]);
+  const pwdLevel = getPasswordLevel(values.password);
 
   return (
     <div className={classes.authPage}>
@@ -63,25 +60,20 @@ function Register(): React.JSX.Element {
             onBlur={onBlur}
           />
           {/* password complexity level */}
-          <div className={classes.complexityBar}>
-            {PASSWORD_LEVELS.map((lvl, i) => (
-              <div
-                key={lvl.id}
-                className={`${classes.complexityPart} ${i <= pwdLevel ? classes.isFilled : ''}`}
-                style={{
-                  width: `calc((100% - ${5 * (PASSWORD_LEVELS.length - 1)}px)/${PASSWORD_LEVELS.length})`,
-                }}
-              >
+          {values.password.trim() !== '' ? (
+            <div className={classes.complexityBar}>
+              {PASSWORD_LEVELS.map((lvl, i) => (
                 <div
-                  className={classes.complexityColor}
-                  style={{
-                    background: lvl.color,
-                  }}
-                />
-                <p className={classes.complexityLabel}>{lvl.label}</p>
-              </div>
-            ))}
-          </div>
+                  key={lvl.id}
+                  data-level={lvl.id}
+                  className={`${classes.complexityPart} ${i <= pwdLevel ? classes.isFilled : ''}`}
+                >
+                  <div className={classes.complexityColor} />
+                  <p className={classes.complexityLabel}>{lvl.label}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
           <Input
             value={values.repeat_password}
             error={errors.repeat_password}
