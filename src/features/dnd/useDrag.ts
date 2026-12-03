@@ -3,12 +3,16 @@ import { Coordinates, DragItem, OnDropCallback, Orientation, UseDragReturn, Item
 import { calculateDndState } from './utils/drag';
 import { Id } from '../../common/interfaces/common';
 
+type RegisteredRecord<T extends DragItem = DragItem> = ItemRecord<T> & {
+  node: HTMLDivElement;
+};
+
 export function useDrag<T extends DragItem, C extends DragItem = T>(
   onDrop: OnDropCallback<T>,
   orientation: Orientation
 ): UseDragReturn<T, C> {
-  const draggableItems = useRef<Map<Id, ItemRecord>>(new Map()); // Persistent Map
-  const containers = useRef<Map<Id, ItemRecord<C>>>(new Map()); // Persistent Map
+  const draggableItems = useRef<Map<Id, RegisteredRecord>>(new Map()); // Persistent Map
+  const containers = useRef<Map<Id, RegisteredRecord<C>>>(new Map()); // Persistent Map
 
   const draggingItem = useRef<T | null>(null);
   const activeContainerIdRef = useRef<Id | null>(null);
@@ -71,16 +75,32 @@ export function useDrag<T extends DragItem, C extends DragItem = T>(
     }
   }, [placeholderIndex, onDrop]);
 
+  const refreshRects = useCallback((): void => {
+    draggableItems.current.forEach((record, id) => {
+      draggableItems.current.set(id, {
+        ...record,
+        rect: record.node.getBoundingClientRect(),
+      });
+    });
+    containers.current.forEach((record, id) => {
+      containers.current.set(id, {
+        ...record,
+        rect: record.node.getBoundingClientRect(),
+      });
+    });
+  }, []);
+
   const registerDraggingItem = useCallback(
     (node: HTMLDivElement | null, item: T): void => {
       if (node && item) {
+        refreshRects();
         draggingItem.current = item;
         setIsDragging(true);
       } else {
         handleDropItem();
       }
     },
-    [handleDropItem]
+    [handleDropItem, refreshRects]
   );
 
   const registerContainer = useCallback((node: HTMLDivElement | null, container: C) => {
@@ -90,12 +110,14 @@ export function useDrag<T extends DragItem, C extends DragItem = T>(
       const rect = node.getBoundingClientRect();
       if (
         !existing ||
+        existing.node !== node ||
         existing.rect.width !== rect.width ||
         existing.rect.height !== rect.height ||
         existing.rect.left !== rect.left ||
         existing.rect.top !== rect.top
       ) {
         containers.current.set(container.id, {
+          node,
           rect,
           item: container,
         });
@@ -144,6 +166,7 @@ export function useDrag<T extends DragItem, C extends DragItem = T>(
       if (rect.width === 0 && rect.height === 0) return;
 
       if (
+        existing?.node !== node ||
         existing?.item.position !== item.position ||
         existing?.containerId !== (containerId ?? null) ||
         existing?.rect.width !== rect.width ||
@@ -152,6 +175,7 @@ export function useDrag<T extends DragItem, C extends DragItem = T>(
         existing?.rect.top !== rect.top
       ) {
         draggableItems.current.set(item.id, {
+          node,
           rect,
           item,
           containerId: containerId ?? null,

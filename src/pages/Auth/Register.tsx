@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import classes from './auth.module.scss';
 import Input from '../../common/components/UI/Input/Input';
 import Button from '../../common/components/UI/Button/Button';
@@ -13,6 +14,7 @@ import {
 } from '../../features/auth/data/auth.validation';
 import { useAppDispatch } from '../../app/hooks';
 import { register } from '../../features/auth/data/auth.slice';
+import { extractErrorMessage } from '../../common/utils/errors';
 
 function Register(): React.JSX.Element {
   const dispatch = useAppDispatch();
@@ -20,12 +22,16 @@ function Register(): React.JSX.Element {
     DEFAULT_REGISTER_VALUES,
     REGISTER_VALIDATION_RULES,
     async (data: RegisterForm): Promise<void> => {
-      await dispatch(
-        register({
-          email: data.email,
-          password: data.password,
-        })
-      );
+      try {
+        await dispatch(
+          register({
+            email: data.email,
+            password: data.password,
+          })
+        ).unwrap();
+      } catch (err: unknown) {
+        toast.error(`Registration failed: ${extractErrorMessage(err)}`);
+      }
     }
   );
 

@@ -8,6 +8,7 @@ import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import ProtectedRoute from './features/auth/components/ProtectedRoute/ProtectedRoute';
 import GuestRoute from './features/auth/components/GuestRoute/GuestRoute';
+import MainLayout from './app/layouts/MainLayout/MainLayout';
 
 function App(): React.JSX.Element {
   return (
@@ -15,10 +16,12 @@ function App(): React.JSX.Element {
       <Router>
         <Routes>
           <Route element={<ProtectedRoute />}>
-            <Route path="/board/:board_id" element={<Board />}>
-              <Route path="c/:card_id" element={<CardModal />} />
+            <Route element={<MainLayout />}>
+              <Route path="/board/:board_id" element={<Board />}>
+                <Route path="c/:card_id" element={<CardModal />} />
+              </Route>
+              <Route path="/" element={<Home />} />
             </Route>
-            <Route path="/" element={<Home />} />
           </Route>
           <Route element={<GuestRoute />}>
             <Route path="/login" element={<Login />} />

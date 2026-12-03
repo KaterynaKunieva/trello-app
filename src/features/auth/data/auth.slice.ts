@@ -2,19 +2,21 @@ import { createSlice, createAsyncThunk, PayloadAction, isPending, isFulfilled, i
 import { CredentialsDto, TokensDto, UserDto } from '../types/auth.dto';
 import { authService } from './auth.service';
 import tokenStorage from '../utils/tokenStorage';
+import userStorage from '../utils/userStorage';
+import { extractErrorMessage } from '../../../common/utils/errors';
 
 interface AuthState {
   tokens: TokensDto | null;
   user: UserDto | null;
   isLoading: boolean;
-  error: string | null;
 }
 
+const initialTokens = tokenStorage.get();
+
 const initialState: AuthState = {
-  tokens: tokenStorage.get(),
-  user: null,
+  tokens: initialTokens,
+  user: initialTokens ? userStorage.get() : null,
   isLoading: false,
-  error: null,
 };
 
 export const login = createAsyncThunk(
@@ -23,8 +25,12 @@ export const login = createAsyncThunk(
     const tokens = await authService.login(data);
     tokenStorage.store(tokens);
     const users = await authService.getUser(data.email);
+    const user = users[0];
+    if (user) {
+      userStorage.store(user);
+    }
     return {
-      user: users[0],
+      user,
       tokens,
     };
   }
@@ -32,10 +38,17 @@ export const login = createAsyncThunk(
 
 export const register = createAsyncThunk('auth/register', async (data: CredentialsDto, { dispatch }) => {
   await authService.register(data);
-  await dispatch(login(data)).unwrap();
+  try {
+    await dispatch(login(data)).unwrap();
+  } catch (err: unknown) {
+    throw new Error(`Account created, but auto-login failed: ${extractErrorMessage(err)}. Please log in.`);
+  }
 });
 
-export const logoutThunk = createAsyncThunk('auth/logout', () => tokenStorage.clear());
+export const logoutThunk = createAsyncThunk('auth/logout', () => {
+  tokenStorage.clear();
+  userStorage.clear();
+});
 
 const isAuthAction = (action: PayloadAction): boolean => action.type.startsWith('auth/');
 const isAuthPending = (action: PayloadAction): boolean => isAuthAction(action) && isPending(action);
@@ -45,7 +58,11 @@ const isAuthSettled = (action: PayloadAction): boolean =>
 const authSlice = createSlice({
   name: 'auth',
   initialState,
-  reducers: {},
+  reducers: {
+    tokensRefreshed: (state, action: PayloadAction<TokensDto>) => {
+      state.tokens = action.payload;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(login.fulfilled, (state, action) => {
@@ -55,11 +72,9 @@ const authSlice = createSlice({
       .addCase(logoutThunk.fulfilled, (state) => {
         state.tokens = null;
         state.user = null;
-        state.error = null;
       })
       .addMatcher(isAuthPending, (state) => {
         state.isLoading = true;
-        state.error = null;
       })
       .addMatcher(isAuthSettled, (state) => {
         state.isLoading = false;
@@ -67,4 +82,5 @@ const authSlice = createSlice({
   },
 });
 
+export const { tokensRefreshed } = authSlice.actions;
 export default authSlice.reducer;

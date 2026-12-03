@@ -2,7 +2,9 @@
 
 .boards {
   display: flex;
+  flex: 1;
   align-items: stretch;
+  align-content: flex-start;
   justify-content: center;
   width: get(boards-container-width);
   max-width: 100%;
@@ -33,4 +35,8 @@
   margin: get(icon-padding) auto;
   font-size: get(font-size-message);
   color: get(primary-color);
+}
+
+.button {
+  margin-bottom: get(board-gap);
 }

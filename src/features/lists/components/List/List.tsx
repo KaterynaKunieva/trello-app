@@ -124,7 +124,7 @@ function List({
         />
       </div>
 
-      {renderCardsContent()}
+      <div className={classes.cards}>{renderCardsContent()}</div>
       <Button disabled={isDeleting} className={classes.addButton} onClick={(): void => openCreateCardModal(list.id)}>
         Add a card
       </Button>
@@ -136,6 +136,7 @@ function List({
       {isDraggingAllowed ? (
         <Draggable
           ref={registerList}
+          containerClassname={classes.draggableContainer}
           className={`${classes.list} ${isDraggingOver ? classes.isDraggingOver : ''}`}
           transferPayload={{ type: 'LIST', id: list.id }}
           onDragCb={onDragCb}

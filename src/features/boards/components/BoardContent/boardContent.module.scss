@@ -2,7 +2,7 @@
 
 .board {
   background-color: get(secondary-color);
-  height: 100vh;
+  height: calc(100vh - get(header-height));
   display: flex;
   flex-direction: column;
   position: relative;
@@ -10,6 +10,7 @@
 }
 
 .addButton {
+  flex-shrink: 0;
   margin: get(board-gap) auto;
 }
 

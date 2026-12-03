@@ -8,8 +8,9 @@ import { CreateListDto, UpdateListDto } from '../../lists/types/ListDtos';
 import IList from '../../lists/types/IList';
 import { listService } from '../../lists/data/listService';
 import { cardService } from '../../cards/data/cardService';
-import { CreateCardDto, UpdateCardDto, UpdateCardPositionDto } from '../../cards/types/CardDtos';
+import { CreateCardDto, UpdateCardDto, UpdateCardPositionDto, UpdateUsersDto } from '../../cards/types/CardDtos';
 import ICard from '../../cards/types/ICard';
+import { logoutThunk } from '../../auth/data/auth.slice';
 
 interface BoardState {
   isLoading: boolean;
@@ -120,6 +121,14 @@ export const updateCard = createAsyncThunk<void, { boardId: Id; data: UpdateCard
   }
 );
 
+export const updateCardUsers = createAsyncThunk<void, { boardId: Id; cardId: Id; data: UpdateUsersDto }>(
+  'board/updateCardUsers',
+  async ({ boardId, cardId, data }, { dispatch }) => {
+    await cardService.updateUsers(boardId, cardId, data);
+    await dispatch(fetchBoard(boardId)).unwrap();
+  }
+);
+
 const isBoardAction = (action: PayloadAction): boolean => action.type.startsWith('board/');
 const isBoardPending = (action: PayloadAction): boolean => isBoardAction(action) && isPending(action);
 const isBoardSettled = (action: PayloadAction): boolean =>
@@ -150,6 +159,7 @@ const boardSlice = createSlice({
       .addCase(fetchBoard.rejected, (state, action) => {
         state.error = action.error.message ?? 'Error downloading board';
       })
+      .addCase(logoutThunk.fulfilled, () => initialState)
       .addMatcher(isBoardPending, (state) => {
         state.isLoading = true;
         state.error = null;

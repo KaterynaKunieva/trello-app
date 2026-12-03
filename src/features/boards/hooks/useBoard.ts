@@ -8,7 +8,7 @@ import IList from '../../lists/types/IList';
 import { CreateListDto, ReorderListAction, UpdateListDto } from '../../lists/types/ListDtos';
 import ICard from '../../cards/types/ICard';
 import { Id } from '../../../common/interfaces/common';
-import { CreateCardDto, UpdateCardDto } from '../../cards/types/CardDtos';
+import { CreateCardDto, UpdateCardDto, UpdateUsersDto } from '../../cards/types/CardDtos';
 import { getCrossListCardUpdates, getDeleteCardUpdates, getSameListCardUpdates } from '../../cards/data/cardPosition';
 import { inputValueIntoDateTimeApi } from '../../../common/utils/datetime';
 import { extractErrorMessage } from '../../../common/utils/errors';
@@ -29,6 +29,7 @@ export type UseBoardReturn = {
   updateCardPosition: (card: ICard, position: number, listId: Id | null) => Promise<void>;
   deleteCard: (id: Id) => Promise<void>;
   updateCard: (data: UpdateCardDto) => Promise<void>;
+  updateCardUsers: (cardId: Id, data: UpdateUsersDto) => Promise<void>;
 };
 
 export function useBoard(boardId: Id): UseBoardReturn {
@@ -321,6 +322,15 @@ export function useBoard(boardId: Id): UseBoardReturn {
     }
   };
 
+  const updateCardUsers = async (cardId: Id, data: UpdateUsersDto): Promise<void> => {
+    try {
+      await dispatch(boardActions.updateCardUsers({ boardId, cardId, data })).unwrap();
+      toast.success('Card members updated');
+    } catch (err: unknown) {
+      toast.error(`Error updating card members: ${extractErrorMessage(err)}`);
+    }
+  };
+
   return {
     board,
     isLoading,
@@ -335,5 +345,6 @@ export function useBoard(boardId: Id): UseBoardReturn {
     updateCardPosition,
     deleteCard,
     updateCard,
+    updateCardUsers,
   };
 }

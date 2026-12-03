@@ -12,18 +12,17 @@ import useEditForm from '../../../../common/hooks/useEditForm/useEditForm';
 import { VALIDATION_RULES } from '../../data/cardValidation';
 import { UpdateCardDto } from '../../types/CardDtos';
 import { parseMarkdown } from '../../../../common/utils/markdown';
+import { buildToggleUserDto, getAvatarLabel, hasUser } from '../../../../common/utils/users';
 import classes from './cardModal.module.scss';
-
-const INITIAL_MOCK_USERS = ['JD', 'AK'];
-const CURRENT_MOCK_USER = 'ME';
 
 function CardModal(): React.JSX.Element | null {
   const { board_id: boardId = '', card_id: cardId } = useParams<{ board_id: string; card_id: string }>();
   const navigate = useNavigate();
-  const { board: boardData, updateCard, updateCardPosition } = useBoardContext();
+  const { board: boardData, updateCard, updateCardPosition, updateCardUsers } = useBoardContext();
   const card = useAppSelector((state) => selectCardById(state, cardId));
   const lists = useAppSelector(selectLists);
-  const [members, setMembers] = useState<string[]>(INITIAL_MOCK_USERS);
+  const currentUser = useAppSelector((state) => state.auth.user);
+  const [isUpdatingMembers, setIsUpdatingMembers] = useState(false);
 
   useEffect(() => {
     if (boardData && String(boardData.id) === boardId && !card) {
@@ -67,12 +66,20 @@ function CardModal(): React.JSX.Element | null {
     await updateCardPosition(card, targetList.cards.length, targetList.id);
   };
 
-  const isJoined = members.includes(CURRENT_MOCK_USER);
+  const cardUsers = card.users ?? [];
+  const isJoined = hasUser(cardUsers, currentUser?.id);
 
-  const handleToggleJoin = (): void => {
-    setMembers((prev) =>
-      prev.includes(CURRENT_MOCK_USER) ? prev.filter((u) => u !== CURRENT_MOCK_USER) : [...prev, CURRENT_MOCK_USER]
-    );
+  const handleToggleJoin = async (): Promise<void> => {
+    if (!currentUser || isUpdatingMembers) return;
+    const numericId = Number(currentUser.id);
+    if (Number.isNaN(numericId)) return;
+
+    setIsUpdatingMembers(true);
+    try {
+      await updateCardUsers(card.id, buildToggleUserDto(numericId, isJoined));
+    } finally {
+      setIsUpdatingMembers(false);
+    }
   };
 
   const handleClose = (): void => {
@@ -113,16 +120,25 @@ function CardModal(): React.JSX.Element | null {
         <div className={classes.section}>
           <p className={classes.sectionLabel}>Members</p>
           <div className={classes.membersRow}>
-            <Button type="button" variant="secondary" className={classes.joinBtn} onClick={handleToggleJoin}>
+            <Button
+              type="button"
+              variant="secondary"
+              className={classes.joinBtn}
+              disabled={!currentUser || isUpdatingMembers}
+              onClick={handleToggleJoin}
+            >
               {isJoined ? 'Leave' : 'Join'}
             </Button>
-            {members.length > 0 && (
+            {cardUsers.length > 0 && (
               <div className={classes.avatars}>
-                {members.map((user) => (
-                  <div key={user} className={classes.avatar}>
-                    {user}
-                  </div>
-                ))}
+                {cardUsers.map((userId) => {
+                  const { label, title } = getAvatarLabel(userId, currentUser);
+                  return (
+                    <div key={String(userId)} className={classes.avatar} title={title}>
+                      {label}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -8,8 +8,17 @@ const tokenStorage = {
     storage.setItem(KEY, JSON.stringify(tokens));
   },
   get(): TokensDto | null {
-    const tokens = storage.getItem(KEY);
-    return tokens === null ? tokens : JSON.parse(tokens);
+    const raw = storage.getItem(KEY);
+    if (raw === null) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(raw) as TokensDto;
+    } catch {
+      storage.removeItem(KEY);
+      return null;
+    }
   },
   clear(): void {
     storage.removeItem(KEY);

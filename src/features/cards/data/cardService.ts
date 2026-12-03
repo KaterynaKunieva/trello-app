@@ -1,5 +1,5 @@
 import { Id } from '../../../common/interfaces/common';
-import { CreateCardDto, UpdateCardDto, UpdateCardPositionDto } from '../types/CardDtos';
+import { CreateCardDto, UpdateCardDto, UpdateCardPositionDto, UpdateUsersDto } from '../types/CardDtos';
 import api from '../../../api/request';
 
 export const cardService = {
@@ -9,4 +9,6 @@ export const cardService = {
   updatePositions: (boardId: Id, data: UpdateCardPositionDto[]): Promise<void> =>
     api.put(`/board/${boardId}/card`, data),
   delete: (boardId: Id, cardId: Id): Promise<void> => api.delete(`/board/${boardId}/card/${cardId}`),
+  updateUsers: (boardId: Id, cardId: Id, data: UpdateUsersDto): Promise<void> =>
+    api.put(`/board/${boardId}/card/${cardId}/users`, data),
 };

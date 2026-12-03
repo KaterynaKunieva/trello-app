@@ -1,7 +1,8 @@
 @use '../../../../styles/variables' as *;
 
 .lists {
-  flex-grow: 1;
+  flex: 1;
+  min-height: 0;
   display: flex;
   gap: get(board-gap);
   overflow-x: auto;

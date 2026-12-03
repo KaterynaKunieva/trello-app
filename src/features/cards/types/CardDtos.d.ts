@@ -14,4 +14,9 @@ type ReorderCardAction = ReorderAction<ICard>;
 
 type UpdateCardPositionDto = Pick<ICard, 'id' | 'position' | 'list_id'>;
 
-export { CreateCardDto, ReorderCardAction, UpdateCardDto, UpdateCardPositionDto };
+type UpdateUsersDto = {
+  add: number[];
+  remove: number[];
+};
+
+export { CreateCardDto, ReorderCardAction, UpdateCardDto, UpdateCardPositionDto, UpdateUsersDto };

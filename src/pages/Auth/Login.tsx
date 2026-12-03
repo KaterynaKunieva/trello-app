@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import classes from './auth.module.scss';
 import { useAppDispatch } from '../../app/hooks';
 import useCreateForm from '../../common/hooks/useCreateForm/useCreateForm';
@@ -8,6 +9,7 @@ import { CredentialsDto } from '../../features/auth/types/auth.dto';
 import { login } from '../../features/auth/data/auth.slice';
 import Input from '../../common/components/UI/Input/Input';
 import Button from '../../common/components/UI/Button/Button';
+import { extractErrorMessage } from '../../common/utils/errors';
 
 function Login(): React.JSX.Element {
   const dispatch = useAppDispatch();
@@ -15,7 +17,11 @@ function Login(): React.JSX.Element {
     DEFAULT_LOGIN_VALUES,
     LOGIN_VALIDATION_RULES,
     async (data: CredentialsDto): Promise<void> => {
-      await dispatch(login(data));
+      try {
+        await dispatch(login(data)).unwrap();
+      } catch (err: unknown) {
+        toast.error(`Login failed: ${extractErrorMessage(err)}`);
+      }
     }
   );
 
@@ -42,7 +48,7 @@ function Login(): React.JSX.Element {
             type="password"
             name="password"
             className={classes.input}
-            autoComplete="new-password"
+            autoComplete="current-password"
             onChange={onInputChange}
             onBlur={onBlur}
           />

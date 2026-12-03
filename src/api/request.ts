@@ -3,7 +3,6 @@ import { API_CONFIG } from './config';
 import { GeneralApiError } from './GeneralApiError';
 import { processErrorMessage } from '../common/utils/errors';
 import { loader } from '../common/utils/loader';
-import tokenStorage from '../features/auth/utils/tokenStorage';
 
 const instance = axios.create({
   baseURL: API_CONFIG.baseURL,
@@ -15,10 +14,6 @@ const instance = axios.create({
 instance.interceptors.request.use(
   (request) => {
     loader.show();
-    const authToken = tokenStorage.get()?.token;
-    if (authToken) {
-      request.headers.set('Authorization', `Bearer ${authToken}`);
-    }
     return request;
   },
   (error) => {
@@ -35,7 +30,19 @@ instance.interceptors.response.use(
   (err: unknown): Promise<GeneralApiError> => {
     loader.hide();
     const message = processErrorMessage(err);
-    return Promise.reject(new GeneralApiError(message, err));
+
+    if (axios.isAxiosError(err)) {
+      return Promise.reject(
+        new GeneralApiError(message, {
+          status: err.response?.status,
+          config: err.config,
+          data: err.response?.data,
+          originalError: err,
+        })
+      );
+    }
+
+    return Promise.reject(new GeneralApiError(message, { originalError: err }));
   }
 );
 
