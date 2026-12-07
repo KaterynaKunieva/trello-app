@@ -40,3 +40,11 @@
 .button {
   margin-bottom: get(board-gap);
 }
+
+.statusContainer {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 0 get(board-gap);
+}

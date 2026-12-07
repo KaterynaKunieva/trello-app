@@ -3,12 +3,21 @@ import 'nprogress/nprogress.css';
 
 NProgress.configure({ speed: 400, showSpinner: false });
 
+export const HIDE_DELAY_MS = 60;
+
 let activeRequests = 0;
+let hideTimer: ReturnType<typeof setTimeout> | null = null;
+let isStarted = false;
 
 export const loader = {
   show(): void {
-    if (activeRequests === 0) {
+    if (hideTimer !== null) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    if (!isStarted) {
       NProgress.start();
+      isStarted = true;
     }
     activeRequests++;
   },
@@ -16,7 +25,15 @@ export const loader = {
     activeRequests--;
     if (activeRequests <= 0) {
       activeRequests = 0;
-      NProgress.done();
+      if (isStarted && hideTimer === null) {
+        hideTimer = setTimeout(() => {
+          hideTimer = null;
+          if (activeRequests === 0 && isStarted) {
+            isStarted = false;
+            NProgress.done();
+          }
+        }, HIDE_DELAY_MS);
+      }
     }
   },
 };

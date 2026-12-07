@@ -12,6 +12,7 @@ import React, {
 } from 'react';
 import classes from './editable.module.scss';
 import { CloseButton } from '../../icons';
+import Button from '../Button/Button';
 import TextError from '../TextError/TextError';
 import { FormElement } from '../../../hooks/useFormData/types';
 
@@ -20,6 +21,7 @@ interface Props extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   error: string;
   isDisabled?: boolean;
   submitOnEnter?: boolean;
+  showSaveButton?: boolean;
   discardChanges: () => void;
   handleSubmit?: (e: FocusEvent<FormElement> | KeyboardEvent<FormElement> | string) => Promise<boolean>;
   onEditableChange?: (isEditable: boolean) => void;
@@ -30,6 +32,7 @@ function Editable({
   error,
   isDisabled = false,
   submitOnEnter = true,
+  showSaveButton = false,
   discardChanges,
   handleSubmit,
   onEditableChange,
@@ -151,6 +154,21 @@ function Editable({
           <div className={classes.content}>{children}</div>
         )}
       </div>
+
+      {isEditable && showSaveButton && (
+        <Button
+          type="button"
+          variant="secondary"
+          className={classes.saveBtn}
+          disabled={isDisabled}
+          onMouseDown={(e): void => {
+            e.preventDefault();
+          }}
+          onClick={submitAndValidate}
+        >
+          Save
+        </Button>
+      )}
 
       <TextError>{error}</TextError>
     </div>

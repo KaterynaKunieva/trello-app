@@ -2,13 +2,14 @@ import { createSlice, createAsyncThunk, isPending, isFulfilled, PayloadAction, i
 import IBoard from '../types/IBoard';
 import { normalizePositions, PositionsDto } from '../../dnd/utils/reorder';
 import { boardService } from './boardService';
-import { Id } from '../../../common/interfaces/common';
+import { Id, UpdateUsersDto } from '../../../common/interfaces/common';
+import { isValidAvatarUser } from '../../../common/utils/users';
 import { UpdateBoardDto } from '../types/BoardDtos';
 import { CreateListDto, UpdateListDto } from '../../lists/types/ListDtos';
 import IList from '../../lists/types/IList';
 import { listService } from '../../lists/data/listService';
 import { cardService } from '../../cards/data/cardService';
-import { CreateCardDto, UpdateCardDto, UpdateCardPositionDto, UpdateUsersDto } from '../../cards/types/CardDtos';
+import { CreateCardDto, UpdateCardDto, UpdateCardPositionDto } from '../../cards/types/CardDtos';
 import ICard from '../../cards/types/ICard';
 import { logoutThunk } from '../../auth/data/auth.slice';
 
@@ -39,6 +40,13 @@ export const fetchBoard = createAsyncThunk<IBoard, Id>('board/fetchBoard', async
 
   const sortedBoard = {
     ...data,
+    users: (data.users || []).filter(isValidAvatarUser),
+    custom: data.custom
+      ? {
+          ...data.custom,
+          ...(Array.isArray(data.custom.users) ? { users: data.custom.users.filter(isValidAvatarUser) } : {}),
+        }
+      : data.custom,
     lists: normalizePositions(normalizedLists || []),
   };
 

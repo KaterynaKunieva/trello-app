@@ -1,4 +1,4 @@
-import { Id } from '../../../common/interfaces/common';
+import { AvatarUser, Id } from '../../../common/interfaces/common';
 import IList from '../../lists/types/IList';
 
 interface IBoard {
@@ -6,8 +6,10 @@ interface IBoard {
   title: string;
   custom: {
     background: string;
+    users?: AvatarUser[];
   };
   lists: IList[];
+  users?: AvatarUser[];
   created_at?: Date;
 }
 

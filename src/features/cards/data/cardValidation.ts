@@ -1,4 +1,3 @@
-import { dateTimeIntoInputValue } from '../../../common/utils/datetime';
 import { CreateCardDto } from '../types/CardDtos';
 
 export type CardFormValues = CreateCardDto;
@@ -27,7 +26,7 @@ const DEFAULT_CREATE_VALUES: CardFormValues = {
   list_id: '',
   description: '',
   custom: {
-    deadline: dateTimeIntoInputValue(new Date()),
+    deadline: '',
   },
 };
 

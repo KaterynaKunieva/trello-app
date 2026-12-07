@@ -9,7 +9,7 @@ interface ICard {
   list_id: Id;
   users: Id[];
   custom?: {
-    deadline?: string;
+    deadline?: string | null;
   };
   created_at: Date;
 }

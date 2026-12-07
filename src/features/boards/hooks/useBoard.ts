@@ -7,8 +7,9 @@ import { calculateNewPositions } from '../../dnd/utils/reorder';
 import IList from '../../lists/types/IList';
 import { CreateListDto, ReorderListAction, UpdateListDto } from '../../lists/types/ListDtos';
 import ICard from '../../cards/types/ICard';
-import { Id } from '../../../common/interfaces/common';
-import { CreateCardDto, UpdateCardDto, UpdateUsersDto } from '../../cards/types/CardDtos';
+import { Id, IUser, UpdateUsersDto } from '../../../common/interfaces/common';
+import { toggleUserInList } from '../../../common/utils/users';
+import { CreateCardDto, UpdateCardDto } from '../../cards/types/CardDtos';
 import { getCrossListCardUpdates, getDeleteCardUpdates, getSameListCardUpdates } from '../../cards/data/cardPosition';
 import { inputValueIntoDateTimeApi } from '../../../common/utils/datetime';
 import { extractErrorMessage } from '../../../common/utils/errors';
@@ -20,6 +21,7 @@ export type UseBoardReturn = {
   isLoading: boolean;
   error: string | null;
   updateBoard: (data: UpdateBoardDto) => Promise<void>;
+  updateBoardUsers: (user: IUser, isJoined: boolean) => Promise<void>;
   deleteBoard: () => Promise<void>;
   createList: (dto: CreateListDto) => Promise<void>;
   updateList: (id: Id, data: UpdateListDto) => Promise<void>;
@@ -69,8 +71,10 @@ export function useBoard(boardId: Id): UseBoardReturn {
   };
 
   const updateBoard = async (data: UpdateBoardDto): Promise<void> => {
+    const payload: UpdateBoardDto =
+      data.custom && board?.custom ? { ...data, custom: { ...board.custom, ...data.custom } } : data;
     try {
-      await dispatch(boardActions.updateBoard({ boardId, data })).unwrap();
+      await dispatch(boardActions.updateBoard({ boardId, data: payload })).unwrap();
       toast.success('Board updated successfully');
     } catch (err: unknown) {
       toast.error(`Error updating board: ${extractErrorMessage(err)}`);
@@ -272,7 +276,7 @@ export function useBoard(boardId: Id): UseBoardReturn {
             custom: values.custom
               ? {
                   ...values.custom,
-                  deadline: inputValueIntoDateTimeApi(values.custom.deadline ?? ''),
+                  deadline: inputValueIntoDateTimeApi(values.custom.deadline),
                 }
               : undefined,
           },
@@ -313,8 +317,18 @@ export function useBoard(boardId: Id): UseBoardReturn {
   };
 
   const updateCard = async (data: UpdateCardDto): Promise<void> => {
+    const payload: UpdateCardDto =
+      data.custom && 'deadline' in data.custom
+        ? {
+            ...data,
+            custom: {
+              ...data.custom,
+              deadline: inputValueIntoDateTimeApi(data.custom.deadline),
+            },
+          }
+        : data;
     try {
-      await dispatch(boardActions.updateCard({ boardId, data })).unwrap();
+      await dispatch(boardActions.updateCard({ boardId, data: payload })).unwrap();
       toast.success('Card updated successfully');
     } catch (err: unknown) {
       toast.error(`Error updating card: ${extractErrorMessage(err)}`);
@@ -331,11 +345,34 @@ export function useBoard(boardId: Id): UseBoardReturn {
     }
   };
 
+  const updateBoardUsers = async (user: IUser, isJoined: boolean): Promise<void> => {
+    if (!board) return;
+    const nextUsers = toggleUserInList(board.custom?.users, user, isJoined);
+    try {
+      await dispatch(
+        boardActions.updateBoard({
+          boardId,
+          data: {
+            id: boardId,
+            custom: {
+              ...board.custom,
+              users: nextUsers,
+            },
+          },
+        })
+      ).unwrap();
+      toast.success('Board members updated');
+    } catch (err: unknown) {
+      toast.error(`Error updating board members: ${extractErrorMessage(err)}`);
+    }
+  };
+
   return {
     board,
     isLoading,
     error,
     updateBoard,
+    updateBoardUsers,
     deleteBoard,
     createList,
     updateList,

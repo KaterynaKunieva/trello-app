@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import classes from './auth.module.scss';
 import Input from '../../common/components/UI/Input/Input';
@@ -18,17 +18,22 @@ import { extractErrorMessage } from '../../common/utils/errors';
 
 function Register(): React.JSX.Element {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const { values, errors, isValidForm, isLoading, onInputChange, onBlur, submit } = useCreateForm(
     DEFAULT_REGISTER_VALUES,
     REGISTER_VALIDATION_RULES,
     async (data: RegisterForm): Promise<void> => {
       try {
-        await dispatch(
+        const result = await dispatch(
           register({
             email: data.email,
             password: data.password,
           })
         ).unwrap();
+        if (result.autoLoginFailed) {
+          toast.error(result.message);
+          navigate('/login', { replace: true });
+        }
       } catch (err: unknown) {
         toast.error(`Registration failed: ${extractErrorMessage(err)}`);
       }
@@ -87,6 +92,7 @@ function Register(): React.JSX.Element {
             type="password"
             name="repeat_password"
             className={classes.input}
+            autoComplete="new-password"
             onChange={onInputChange}
             onBlur={onBlur}
           />

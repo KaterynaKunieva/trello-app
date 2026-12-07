@@ -12,7 +12,7 @@ function useCreateForm<T extends Record<string, unknown>>(
   errors: ValidationErrors<T>;
   isValidForm: boolean;
   isLoading: boolean;
-  onInputChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  onInputChange: (e: ChangeEvent<FormElement>) => void;
   onBlur: (e: FocusEvent<FormElement>) => void;
   submit: (e?: SyntheticEvent) => Promise<void>;
 } {

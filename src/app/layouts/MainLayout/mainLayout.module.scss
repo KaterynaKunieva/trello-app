@@ -11,6 +11,7 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
+  gap: get(icon-padding);
   padding: get(col-padding) get(board-gap);
   background-color: get(secondary-color);
   border-bottom: 1px solid get(board-col-bg);
@@ -19,6 +20,7 @@
 .homeLink {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   gap: get(col-padding);
   padding: get(btn-padding);
   border-radius: get(btn-radius);
@@ -31,9 +33,33 @@
   height: 14px;
 }
 
+.userActions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: get(icon-padding);
+  min-width: 0;
+}
+
+.userInfo {
+  display: flex;
+  align-items: center;
+  gap: get(col-padding);
+  min-width: 0;
+}
+
+.username {
+  font-size: get(font-size-card-title);
+  color: get(primary-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .logoutButton {
-  margin: 0 0 0 auto;
+  margin: 0;
   min-width: auto;
+  flex-shrink: 0;
 }
 
 .content {

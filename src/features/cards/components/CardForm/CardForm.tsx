@@ -1,6 +1,7 @@
 import React from 'react';
 import classes from './cardform.module.scss';
 import Input from '../../../../common/components/UI/Input/Input';
+import Textarea from '../../../../common/components/UI/Textarea/Textarea';
 import Button from '../../../../common/components/UI/Button/Button';
 import useCreateForm from '../../../../common/hooks/useCreateForm/useCreateForm';
 import { CardFormValues, DEFAULT_CREATE_VALUES, VALIDATION_RULES } from '../../data/cardValidation';
@@ -40,9 +41,8 @@ function CardForm({
         onBlur={onBlur}
         error={errors?.title}
       />
-      <Input
+      <Textarea
         text="Description"
-        type="text"
         name="description"
         value={values.description ?? ''}
         onChange={onInputChange}

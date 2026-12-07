@@ -16,6 +16,10 @@
   margin-bottom: 0;
 }
 
+.members {
+  margin-top: get(col-padding);
+}
+
 .icons {
   position: absolute;
   top: get(icon-padding);

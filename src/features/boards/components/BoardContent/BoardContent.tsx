@@ -7,12 +7,14 @@ import useEditForm from '../../../../common/hooks/useEditForm/useEditForm';
 import { DEFAULT_VALUES, VALIDATION_RULES } from '../../data/boardValidation';
 import { UpdateBoardDto } from '../../types/BoardDtos';
 import useBoardContext from '../../hooks/useBoardContext';
+import { useAppSelector } from '../../../../app/hooks';
 import BoardHeader from '../BoardHeader/BoardHeader';
 import BoardLists from '../BoardLists/BoardLists';
 import useModalsContext from '../../hooks/useModalsContext';
 
 function BoardContent(): React.JSX.Element {
-  const { updateBoard, isLoading, error, board: boardData } = useBoardContext();
+  const { updateBoard, updateBoardUsers, isLoading, error, board: boardData } = useBoardContext();
+  const currentUser = useAppSelector((state) => state.auth.user);
 
   const { isBoardDeleting, openCreateListModal, openDeleteBoardModal } = useModalsContext();
 
@@ -22,6 +24,11 @@ function BoardContent(): React.JSX.Element {
     (): string => getCssBackground(editForm.values.custom?.background || boardData?.custom.background || ''),
     [editForm.values.custom?.background, boardData?.custom.background]
   );
+
+  const handleToggleBoardMember = async (isJoined: boolean): Promise<void> => {
+    if (!currentUser) return;
+    await updateBoardUsers(currentUser, isJoined);
+  };
 
   if (!boardData) {
     return (
@@ -36,6 +43,9 @@ function BoardContent(): React.JSX.Element {
     <div className={classes.board} style={{ background: backgroundValue }}>
       <BoardHeader
         title={boardData.title}
+        users={boardData.custom?.users}
+        currentUser={currentUser}
+        onToggleJoin={handleToggleBoardMember}
         formTitleValue={editForm.values.title ?? ''}
         backgroundValue={editForm.values?.custom?.background ?? ''}
         titleError={editForm.errors?.title}

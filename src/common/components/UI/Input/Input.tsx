@@ -12,7 +12,7 @@ interface Props extends InputHTMLAttributes<HTMLInputElement> {
   ref?: Ref<HTMLInputElement>;
 }
 
-function Input({ text = '', className, error, inputClassname, type, onBlur, ...props }: Props): React.JSX.Element {
+function Input({ text = '', className, error, inputClassname, type, id, onBlur, ...props }: Props): React.JSX.Element {
   const isInputPasswordType = type === 'password';
   const [isPassword, setIsPassword] = useState(isInputPasswordType);
   const resultType = useMemo(() => {
@@ -20,14 +20,17 @@ function Input({ text = '', className, error, inputClassname, type, onBlur, ...p
     return isPassword ? 'password' : 'text';
   }, [isPassword, isInputPasswordType, type]);
   const togglePasswordBtn = useRef(null);
+  const inputId = id ?? props.name;
+  const baseInputClass = inputClassname || classes.input;
+  const inputClass = isInputPasswordType ? `${baseInputClass} ${classes.inputWithIcon}` : baseInputClass;
 
   return (
-    <label htmlFor={props.name} className={`${classes.label} ${className || ''}`}>
+    <label htmlFor={inputId} className={`${classes.label} ${className || ''}`}>
       {text}
       <div className={classes.iconContainer}>
         <input
-          className={inputClassname || classes.input}
-          id={props.name}
+          className={inputClass}
+          id={inputId}
           type={resultType}
           onBlur={(e): void => {
             if (e.target !== togglePasswordBtn.current) {

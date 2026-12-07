@@ -2,11 +2,16 @@ import React, { ChangeEvent, FocusEvent, KeyboardEvent } from 'react';
 import Editable from '../../../../common/components/UI/Editable/Editable';
 import { DeleteButton } from '../../../../common/components/icons';
 import InputBackground from '../../../../common/components/UI/InputBackground/InputBackground';
+import MembersList from '../../../../common/components/UI/MembersList/MembersList';
+import { AvatarUser, IUser } from '../../../../common/interfaces/common';
 import { FormElement } from '../../../../common/hooks/useFormData/types';
 import classes from './boardHeader.module.scss';
 
 interface Props {
   title: string;
+  users?: AvatarUser[];
+  currentUser: IUser | null;
+  onToggleJoin: (isJoined: boolean) => Promise<void>;
   formTitleValue?: string;
   backgroundValue: string;
   titleError?: string;
@@ -19,6 +24,9 @@ interface Props {
 
 function BoardHeader({
   title,
+  users,
+  currentUser,
+  onToggleJoin,
   formTitleValue,
   backgroundValue,
   titleError,
@@ -42,6 +50,13 @@ function BoardHeader({
       >
         <h1 className={classes.title}>{title}</h1>
       </Editable>
+      <MembersList
+        users={users}
+        currentUser={currentUser}
+        onToggleJoin={onToggleJoin}
+        isDisabled={isDisabled}
+        className={classes.members}
+      />
       <div className={classes.icons}>
         <DeleteButton disabled={isDisabled} onClick={onDeleteClick} className={classes.deleteBtn} />
         <InputBackground

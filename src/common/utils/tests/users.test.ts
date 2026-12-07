@@ -1,4 +1,12 @@
-import { buildToggleUserDto, getAvatarLabel, getUserInitials, hasUser } from '../users';
+import {
+  buildToggleUserDto,
+  getAvatarLabel,
+  getUserInitials,
+  hasUser,
+  isValidAvatarUser,
+  resolveUsersByIds,
+  toggleUserInList,
+} from '../users';
 
 describe('hasUser', () => {
   it('matches numbers and strings by value', () => {
@@ -43,23 +51,105 @@ describe('getUserInitials', () => {
 });
 
 describe('getAvatarLabel', () => {
-  const currentUser = { id: 7, username: 'kateryna.kunieva@gmail.com' };
-
-  it('returns initials and username for current user', () => {
-    expect(getAvatarLabel('7', currentUser)).toEqual({
+  it('returns initials and username when username is present', () => {
+    expect(getAvatarLabel({ id: '7', username: 'kateryna.kunieva@gmail.com' })).toEqual({
       label: 'KK',
       title: 'kateryna.kunieva@gmail.com',
     });
   });
 
-  it('returns id label and fallback title for other users', () => {
-    expect(getAvatarLabel(15, currentUser)).toEqual({
+  it('returns id label and fallback title when username is missing or blank', () => {
+    expect(getAvatarLabel({ id: 15 })).toEqual({
       label: '15',
       title: 'User #15',
     });
-    expect(getAvatarLabel(12345, currentUser)).toEqual({
+    expect(getAvatarLabel({ id: 15, username: '   ' })).toEqual({
+      label: '15',
+      title: 'User #15',
+    });
+    expect(getAvatarLabel({ id: 12345 })).toEqual({
       label: '45',
       title: 'User #12345',
     });
+  });
+});
+
+describe('resolveUsersByIds', () => {
+  it('returns empty array when userIds is undefined or empty', () => {
+    expect(resolveUsersByIds(undefined, [{ id: 1, username: 'Alice' }])).toEqual([]);
+    expect(resolveUsersByIds([], [{ id: 1, username: 'Alice' }])).toEqual([]);
+  });
+
+  it('resolves known users across number and string id types and keeps unknown ids', () => {
+    const knownUsers = [
+      { id: 1, username: 'Alice Smith' },
+      { id: '2', username: 'bob@example.com' },
+    ];
+
+    expect(resolveUsersByIds(['1', 2, 99], knownUsers)).toEqual([
+      { id: '1', username: 'Alice Smith' },
+      { id: 2, username: 'bob@example.com' },
+      { id: 99 },
+    ]);
+  });
+
+  it('prefers the first matching entry in knownUsers', () => {
+    const knownUsers = [
+      { id: 7, username: 'Fresh Name' },
+      { id: '7', username: 'Fallback Name' },
+    ];
+
+    expect(resolveUsersByIds([7], knownUsers)).toEqual([{ id: 7, username: 'Fresh Name' }]);
+  });
+
+  it('ignores malformed entries like {} in knownUsers', () => {
+    const knownUsers = [{}, { id: 1, username: 'Alice' }];
+
+    expect(resolveUsersByIds([1, 2], knownUsers)).toEqual([{ id: 1, username: 'Alice' }, { id: 2 }]);
+  });
+});
+
+describe('isValidAvatarUser', () => {
+  it('returns false for empty objects, nullish values, and invalid ids', () => {
+    expect(isValidAvatarUser({})).toBe(false);
+    expect(isValidAvatarUser(null)).toBe(false);
+    expect(isValidAvatarUser(undefined)).toBe(false);
+    expect(isValidAvatarUser({ id: '' })).toBe(false);
+    expect(isValidAvatarUser({ id: '   ' })).toBe(false);
+    expect(isValidAvatarUser({ id: Number.NaN })).toBe(false);
+  });
+
+  it('returns true for objects with valid numeric or non-empty string id', () => {
+    expect(isValidAvatarUser({ id: 1 })).toBe(true);
+    expect(isValidAvatarUser({ id: '7', username: 'Alice' })).toBe(true);
+  });
+});
+
+describe('toggleUserInList', () => {
+  const me = { id: 7, username: 'Jane Doe' };
+
+  it('adds current user when not a member and filters malformed entries', () => {
+    expect(toggleUserInList(undefined, me, false)).toEqual([me]);
+    expect(toggleUserInList([{}], me, false)).toEqual([me]);
+    expect(toggleUserInList([{ id: 1, username: 'Alice' }], me, false)).toEqual([{ id: 1, username: 'Alice' }, me]);
+  });
+
+  it('does not duplicate if user is already in the list', () => {
+    expect(toggleUserInList([{ id: '7', username: 'Jane Doe' }], me, false)).toEqual([
+      { id: '7', username: 'Jane Doe' },
+    ]);
+  });
+
+  it('removes user when isMember is true and keeps other valid members', () => {
+    expect(
+      toggleUserInList(
+        [
+          { id: 1, username: 'Alice' },
+          { id: '7', username: 'Jane Doe' },
+        ],
+        me,
+        true
+      )
+    ).toEqual([{ id: 1, username: 'Alice' }]);
   });
 });

@@ -36,14 +36,23 @@ export const login = createAsyncThunk(
   }
 );
 
-export const register = createAsyncThunk('auth/register', async (data: CredentialsDto, { dispatch }) => {
-  await authService.register(data);
-  try {
-    await dispatch(login(data)).unwrap();
-  } catch (err: unknown) {
-    throw new Error(`Account created, but auto-login failed: ${extractErrorMessage(err)}. Please log in.`);
+export type RegisterResult = { autoLoginFailed: false } | { autoLoginFailed: true; message: string };
+
+export const register = createAsyncThunk<RegisterResult, CredentialsDto>(
+  'auth/register',
+  async (data: CredentialsDto, { dispatch }) => {
+    await authService.register(data);
+    try {
+      await dispatch(login(data)).unwrap();
+      return { autoLoginFailed: false };
+    } catch (err: unknown) {
+      return {
+        autoLoginFailed: true,
+        message: `Account created, but auto-login failed: ${extractErrorMessage(err)}. Please log in.`,
+      };
+    }
   }
-});
+);
 
 export const logoutThunk = createAsyncThunk('auth/logout', () => {
   tokenStorage.clear();

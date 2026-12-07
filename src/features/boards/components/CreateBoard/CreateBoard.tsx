@@ -34,6 +34,9 @@ function CreateBoard({ onSuccess }: Readonly<Props>): React.JSX.Element {
     create
   );
 
+  const rawBg = values.custom?.background ?? '';
+  const colorValue = /^#[0-9a-fA-F]{6}$/.test(rawBg) ? rawBg : '#ffffff';
+
   return (
     <form onSubmit={submit}>
       <Input
@@ -48,13 +51,19 @@ function CreateBoard({ onSuccess }: Readonly<Props>): React.JSX.Element {
       <Input
         text="Background"
         type="color"
-        value={values.custom?.background ?? ''}
+        value={colorValue}
         onChange={onInputChange}
         onBlur={onBlur}
         name="custom.background"
         error={errors?.custom?.background}
       />
-      <Input type="file" accept={IMAGE_MIME_TYPES} onChange={onInputChange} name="custom.background" />
+      <Input
+        id="custom.background.file"
+        type="file"
+        accept={IMAGE_MIME_TYPES}
+        onChange={onInputChange}
+        name="custom.background"
+      />
       <Button disabled={isLoading || !isValidForm} type="submit" variant="secondary">
         Create
       </Button>

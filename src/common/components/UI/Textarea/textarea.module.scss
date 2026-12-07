@@ -1,0 +1,19 @@
+@use '../../../../styles/variables' as *;
+
+.label {
+  display: block;
+  margin-bottom: get(icon-padding);
+  font-size: get(font-size-label);
+  font-weight: 600;
+  color: get(primary-color);
+}
+
+.textarea {
+  border: 1px solid get(text-color);
+  border-radius: 2px;
+  padding: 5px 10px;
+  color: get(text-color);
+  font-weight: 400;
+  margin-top: 5px;
+  resize: vertical;
+}

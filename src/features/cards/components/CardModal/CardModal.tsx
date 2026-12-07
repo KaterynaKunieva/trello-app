@@ -1,10 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import Modal from '../../../../common/components/UI/Modal/Modal';
 import Editable from '../../../../common/components/UI/Editable/Editable';
 import Input from '../../../../common/components/UI/Input/Input';
-import Button from '../../../../common/components/UI/Button/Button';
 import { useAppSelector } from '../../../../app/hooks';
 import { selectCardById, selectLists } from '../../../boards/data/boardSlice';
 import useBoardContext from '../../../boards/hooks/useBoardContext';
@@ -12,7 +11,9 @@ import useEditForm from '../../../../common/hooks/useEditForm/useEditForm';
 import { VALIDATION_RULES } from '../../data/cardValidation';
 import { UpdateCardDto } from '../../types/CardDtos';
 import { parseMarkdown } from '../../../../common/utils/markdown';
-import { buildToggleUserDto, getAvatarLabel, hasUser } from '../../../../common/utils/users';
+import { dateTimeApiIntoInputValue } from '../../../../common/utils/datetime';
+import { buildToggleUserDto, resolveUsersByIds } from '../../../../common/utils/users';
+import MembersList from '../../../../common/components/UI/MembersList/MembersList';
 import classes from './cardModal.module.scss';
 
 function CardModal(): React.JSX.Element | null {
@@ -22,7 +23,6 @@ function CardModal(): React.JSX.Element | null {
   const card = useAppSelector((state) => selectCardById(state, cardId));
   const lists = useAppSelector(selectLists);
   const currentUser = useAppSelector((state) => state.auth.user);
-  const [isUpdatingMembers, setIsUpdatingMembers] = useState(false);
 
   useEffect(() => {
     if (boardData && String(boardData.id) === boardId && !card) {
@@ -38,7 +38,7 @@ function CardModal(): React.JSX.Element | null {
       title: card?.title ?? '',
       description: card?.description ?? '',
       custom: {
-        deadline: card?.custom?.deadline ?? '',
+        deadline: dateTimeApiIntoInputValue(card?.custom?.deadline),
       },
     }),
     [card]
@@ -67,19 +67,19 @@ function CardModal(): React.JSX.Element | null {
   };
 
   const cardUsers = card.users ?? [];
-  const isJoined = hasUser(cardUsers, currentUser?.id);
+  const knownUsers = [
+    ...(boardData?.custom?.users ?? []),
+    ...(boardData?.users ?? []),
+    ...(currentUser ? [currentUser] : []),
+  ];
+  const cardMembers = resolveUsersByIds(cardUsers, knownUsers);
 
-  const handleToggleJoin = async (): Promise<void> => {
-    if (!currentUser || isUpdatingMembers) return;
+  const handleToggleCardMember = async (isJoined: boolean): Promise<void> => {
+    if (!currentUser) return;
+    const isBlankString = typeof currentUser.id === 'string' && currentUser.id.trim() === '';
     const numericId = Number(currentUser.id);
-    if (Number.isNaN(numericId)) return;
-
-    setIsUpdatingMembers(true);
-    try {
-      await updateCardUsers(card.id, buildToggleUserDto(numericId, isJoined));
-    } finally {
-      setIsUpdatingMembers(false);
-    }
+    if (isBlankString || Number.isNaN(numericId) || !Number.isFinite(numericId)) return;
+    await updateCardUsers(card.id, buildToggleUserDto(numericId, isJoined));
   };
 
   const handleClose = (): void => {
@@ -119,29 +119,7 @@ function CardModal(): React.JSX.Element | null {
         </p>
         <div className={classes.section}>
           <p className={classes.sectionLabel}>Members</p>
-          <div className={classes.membersRow}>
-            <Button
-              type="button"
-              variant="secondary"
-              className={classes.joinBtn}
-              disabled={!currentUser || isUpdatingMembers}
-              onClick={handleToggleJoin}
-            >
-              {isJoined ? 'Leave' : 'Join'}
-            </Button>
-            {cardUsers.length > 0 && (
-              <div className={classes.avatars}>
-                {cardUsers.map((userId) => {
-                  const { label, title } = getAvatarLabel(userId, currentUser);
-                  return (
-                    <div key={String(userId)} className={classes.avatar} title={title}>
-                      {label}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <MembersList users={cardMembers} currentUser={currentUser} onToggleJoin={handleToggleCardMember} />
         </div>
 
         <div className={classes.section}>
@@ -156,6 +134,7 @@ function CardModal(): React.JSX.Element | null {
             className={classes.description}
             isDisabled={editForm.isLoading}
             submitOnEnter={false}
+            showSaveButton
           >
             <p className={classes.description}>
               {card.description ? parseMarkdown(card.description) : 'Add a description...'}
