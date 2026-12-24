@@ -4,12 +4,11 @@ import classes from './card.module.scss';
 import ICard from '../../types/ICard';
 import { DeleteButton } from '../../../../common/components/icons';
 import Editable from '../../../../common/components/UI/Editable/Editable';
-import { UpdateCardDto } from '../../types/CardDtos';
-import useEditForm from '../../../../common/hooks/useEditForm/useEditForm';
-import { getPartialObjByPath } from '../../../../common/utils/objects';
-import { VALIDATION_RULES } from '../../data/cardValidation';
+import useInlineEditForm from '../../../../common/hooks/useInlineEditForm/useInlineEditForm';
+import { CardTitleForm } from '../../data/cardValidation';
 import useBoardContext from '../../../boards/hooks/useBoardContext';
 import useModalsContext from '../../../boards/hooks/useModalsContext';
+import { TITLE_SCHEMA } from '../../../../common/validation/rules';
 
 interface Props {
   card: ICard;
@@ -22,25 +21,20 @@ function Card({ card }: Readonly<Props>): React.JSX.Element {
   const { updateCard } = useBoardContext();
   const { setCardIdToDelete, isCardDeleting: isDeleting } = useModalsContext();
 
-  const handleUpdateTitle = (data: UpdateCardDto): Promise<void> =>
-    updateCard({
-      ...data,
+  const handleUpdateTitle = async (formValues: Partial<CardTitleForm>): Promise<void> => {
+    await updateCard({
       id: card.id,
       list_id: card.list_id,
+      ...formValues,
     });
+  };
 
   const {
-    values,
-    errors,
     isLoading: isEditing,
+    getFieldProps,
     submit,
-    onInputChange,
     discardChanges,
-  } = useEditForm<UpdateCardDto>(
-    { id: card.id, list_id: card.list_id, title: card.title },
-    getPartialObjByPath(VALIDATION_RULES, 'title'),
-    handleUpdateTitle
-  );
+  } = useInlineEditForm<CardTitleForm>({ title: card.title }, TITLE_SCHEMA, handleUpdateTitle);
 
   const onClickHandler = (e: MouseEvent<HTMLElement>): void => {
     e.stopPropagation();
@@ -60,12 +54,9 @@ function Card({ card }: Readonly<Props>): React.JSX.Element {
   return (
     <div className={classes.card} onClick={onClickHandler}>
       <Editable
-        name="title"
-        value={values.title}
-        onChange={onInputChange}
-        handleSubmit={submit}
-        error={errors?.title || ''}
+        {...getFieldProps('title')}
         discardChanges={discardChanges}
+        onSave={(): Promise<boolean> => submit('title')}
         className={classes.title}
         isDisabled={isEditing || isDeleting}
         onEditableChange={setIsEditable}

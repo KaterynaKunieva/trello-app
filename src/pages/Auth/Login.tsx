@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import classes from './auth.module.scss';
 import { useAppDispatch } from '../../app/hooks';
-import useCreateForm from '../../common/hooks/useCreateForm/useCreateForm';
+import useSubmitForm from '../../common/hooks/useSubmitForm/useSubmitForm';
 import { DEFAULT_LOGIN_VALUES, LOGIN_VALIDATION_RULES } from '../../features/auth/data/auth.validation';
 import { CredentialsDto } from '../../features/auth/types/auth.dto';
 import { login } from '../../features/auth/data/auth.slice';
@@ -13,7 +13,7 @@ import { extractErrorMessage } from '../../common/utils/errors';
 
 function Login(): React.JSX.Element {
   const dispatch = useAppDispatch();
-  const { values, errors, isValidForm, isLoading, onInputChange, onBlur, submit } = useCreateForm(
+  const { validation, isLoading, submit, getFieldProps } = useSubmitForm(
     DEFAULT_LOGIN_VALUES,
     LOGIN_VALIDATION_RULES,
     async (data: CredentialsDto): Promise<void> => {
@@ -30,29 +30,15 @@ function Login(): React.JSX.Element {
       <div className={classes.container}>
         <h1 className={classes.title}>Login</h1>
         <form className={classes.form} onSubmit={submit}>
+          <Input text="Email" type="email" className={classes.input} autoComplete="email" {...getFieldProps('email')} />
           <Input
-            value={values.email}
-            error={errors.email}
-            text="Email"
-            type="email"
-            name="email"
-            className={classes.input}
-            autoComplete="email"
-            onChange={onInputChange}
-            onBlur={onBlur}
-          />
-          <Input
-            value={values.password}
-            error={errors.password}
             text="Password"
             type="password"
-            name="password"
             className={classes.input}
             autoComplete="current-password"
-            onChange={onInputChange}
-            onBlur={onBlur}
+            {...getFieldProps('password')}
           />
-          <Button type="submit" disabled={isLoading || !isValidForm} variant="secondary">
+          <Button type="submit" disabled={isLoading || !validation.isValid} variant="secondary">
             Login
           </Button>
         </form>

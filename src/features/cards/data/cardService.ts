@@ -4,7 +4,7 @@ import api from '../../../api/request';
 
 export const cardService = {
   create: (boardId: Id, data: CreateCardDto): Promise<void> => api.post(`/board/${boardId}/card`, data),
-  update: (boardId: Id, cardId: Id, data: Partial<UpdateCardDto>): Promise<void> =>
+  update: (boardId: Id, cardId: Id, data: UpdateCardDto): Promise<void> =>
     api.put(`/board/${boardId}/card/${cardId}`, data),
   updatePositions: (boardId: Id, data: UpdateCardPositionDto[]): Promise<void> =>
     api.put(`/board/${boardId}/card`, data),

@@ -1,3 +1,5 @@
+import { equalsTo, pattern, required } from '../../../common/validation/rules';
+import { FieldConfig, FormSchema } from '../../../common/validation/types';
 import { CredentialsDto } from '../types/auth.dto';
 
 export type RegisterForm = CredentialsDto & { repeat_password: string };
@@ -43,51 +45,34 @@ export const getPasswordLevel = (pwd: string): number => {
   return PASSWORD_LEVELS.length - 1;
 };
 
-const EMAIL_RULES = {
-  rules: {
-    required: true,
-    pattern: {
-      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-      message: 'Invalid email',
-    },
-  },
+const EMAIL_CONFIG: FieldConfig<string> = {
+  transform: (value) => value.trim(),
+  rules: [required(), pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)],
 };
 
-const REGISTER_VALIDATION_RULES = {
-  email: EMAIL_RULES,
+const REGISTER_VALIDATION_RULES: FormSchema<RegisterForm> = {
+  email: EMAIL_CONFIG,
   password: {
-    rules: {
-      required: true,
-      trim: false,
-      pattern: {
-        value: /^\S+$/,
-        message: 'Password must not contain spaces',
-      },
-      validate: {
-        value: (pwd: string): boolean => getPasswordLevel(pwd) >= AT_LEAST_LVL,
+    rules: [
+      required(),
+      pattern(/^\S+$/),
+      {
+        id: 'password_complexity',
         message: `Password must be at least ${PASSWORD_LEVELS[AT_LEAST_LVL].label}`,
+        validate: (pwd: string): boolean => getPasswordLevel(pwd) >= AT_LEAST_LVL,
+        severity: 'hint',
       },
-    },
+    ],
   },
   repeat_password: {
-    rules: {
-      required: true,
-      trim: false,
-      isEqualTo: {
-        value: 'password',
-        message: 'Passwords not equal',
-      },
-    },
+    rules: [required(), equalsTo('password')],
   },
 };
 
-const LOGIN_VALIDATION_RULES = {
-  email: EMAIL_RULES,
+const LOGIN_VALIDATION_RULES: FormSchema<CredentialsDto> = {
+  email: EMAIL_CONFIG,
   password: {
-    rules: {
-      required: true,
-      trim: false,
-    },
+    rules: [required()],
   },
 };
 

@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Id } from '../../../common/interfaces/common';
 import { CreateListDto } from '../../lists/types/ListDtos';
-import { CreateCardDto } from '../../cards/types/CardDtos';
+import { CreateCardInput } from '../../cards/types/CardDtos';
 import useBoardContext from './useBoardContext';
+import { CardFormValues } from '../../cards/data/cardValidation';
 
 export type ModalsState = {
   openCreateListModal: () => void;
@@ -24,7 +25,7 @@ export interface UseBoardModalsReturn {
 
     isCreateCardOpen: boolean;
     onCloseCreateCard: () => void;
-    onCreateCard: (data: CreateCardDto) => Promise<void>;
+    onCreateCard: (data: CardFormValues) => Promise<void>;
 
     isDeleteBoardOpen: boolean;
     onCloseDeleteBoard: () => void;
@@ -87,9 +88,19 @@ export function useBoardModals(): UseBoardModalsReturn {
     await createList(data);
   };
 
-  const handleCreateCard = async (data: CreateCardDto): Promise<void> => {
+  const handleCreateCard = async (formValues: CardFormValues): Promise<void> => {
     if (newCardListId === null) return;
-    await createCard({ ...data, list_id: newCardListId });
+    const { deadline, ...notNested } = formValues;
+    const data: CreateCardInput = {
+      ...notNested,
+      list_id: newCardListId,
+    };
+    if (deadline !== undefined) {
+      data.custom = {
+        deadline,
+      };
+    }
+    await createCard(data);
   };
 
   const openCreateListModal = useCallback((): void => setIsCreateListModalOpen(true), []);

@@ -3,7 +3,7 @@ import classes from './cardform.module.scss';
 import Input from '../../../../common/components/UI/Input/Input';
 import Textarea from '../../../../common/components/UI/Textarea/Textarea';
 import Button from '../../../../common/components/UI/Button/Button';
-import useCreateForm from '../../../../common/hooks/useCreateForm/useCreateForm';
+import useSubmitForm from '../../../../common/hooks/useSubmitForm/useSubmitForm';
 import { CardFormValues, DEFAULT_CREATE_VALUES, VALIDATION_RULES } from '../../data/cardValidation';
 
 type Props = {
@@ -24,7 +24,7 @@ function CardForm({
     onSuccess?.();
   };
 
-  const { values, errors, isValidForm, isLoading, onInputChange, onBlur, submit } = useCreateForm(
+  const { values, validation, isLoading, submit, getFieldProps } = useSubmitForm(
     initialValues,
     VALIDATION_RULES,
     handleSubmit
@@ -32,33 +32,10 @@ function CardForm({
 
   return (
     <form className={classes.form} onSubmit={submit}>
-      <Input
-        text="Title"
-        type="text"
-        name="title"
-        value={values.title}
-        onChange={onInputChange}
-        onBlur={onBlur}
-        error={errors?.title}
-      />
-      <Textarea
-        text="Description"
-        name="description"
-        value={values.description ?? ''}
-        onChange={onInputChange}
-        onBlur={onBlur}
-        error={errors?.description}
-      />
-      <Input
-        text="Deadline"
-        type="datetime-local"
-        name="custom.deadline"
-        value={values.custom?.deadline ?? ''}
-        onChange={onInputChange}
-        onBlur={onBlur}
-        error={errors?.custom?.deadline}
-      />
-      <Button disabled={isLoading || !isValidForm} type="submit" variant="secondary">
+      <Input text="Title" type="text" {...getFieldProps('title')} />
+      <Textarea text="Description" {...getFieldProps('description')} />
+      <Input text="Deadline" type="datetime-local" {...getFieldProps('deadline')} value={values.deadline ?? ''} />
+      <Button disabled={isLoading || !validation.isValid} type="submit" variant="secondary">
         {submitButtonText}
       </Button>
     </form>

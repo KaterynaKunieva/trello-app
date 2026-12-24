@@ -5,16 +5,15 @@ import Card from '../../../cards/components/Card/Card';
 import Button from '../../../../common/components/UI/Button/Button';
 import { DeleteButton } from '../../../../common/components/icons';
 import ICard from '../../../cards/types/ICard';
-import { UpdateListDto } from '../../types/ListDtos';
+import { UpdateListTitleForm } from '../../types/ListDtos';
 import Editable from '../../../../common/components/UI/Editable/Editable';
 import Draggable from '../../../dnd/components/Draggable/Draggable';
 import { Coordinates, UseDragReturn } from '../../../dnd/DragNDrop';
 import Placeholder from '../../../../common/components/UI/Placeholder/Placeholder';
-import useEditForm from '../../../../common/hooks/useEditForm/useEditForm';
-import { getPartialObjByPath } from '../../../../common/utils/objects';
-import { VALIDATION_RULES } from '../../data/listValidation';
+import useInlineEditForm from '../../../../common/hooks/useInlineEditForm/useInlineEditForm';
 import useBoardContext from '../../../boards/hooks/useBoardContext';
 import useModalsContext from '../../../boards/hooks/useModalsContext';
+import { TITLE_SCHEMA } from '../../../../common/validation/rules';
 
 interface Props {
   list: IList;
@@ -41,6 +40,15 @@ function List({
   const { updateList } = useBoardContext();
   const { setListIdToDelete, isBoardDeleting, isListDeleting, openCreateCardModal } = useModalsContext();
   const isDeleting = isListDeleting || isBoardDeleting;
+
+  const {
+    isLoading: isEditing,
+    submit,
+    discardChanges,
+    getFieldProps,
+  } = useInlineEditForm<UpdateListTitleForm>({ title: list.title }, TITLE_SCHEMA, async (data): Promise<void> =>
+    updateList(list.id, data)
+  );
 
   const renderCard = (card: ICard, i?: number): React.JSX.Element => {
     const isLastItem = i !== undefined && i === list.cards.length - 1;
@@ -79,19 +87,6 @@ function List({
     );
   };
 
-  const {
-    values,
-    errors,
-    isLoading: isEditing,
-    submit,
-    onInputChange,
-    discardChanges,
-  } = useEditForm<UpdateListDto>(
-    { id: list.id, title: list.title },
-    getPartialObjByPath(VALIDATION_RULES, 'title'),
-    async (data): Promise<void> => updateList(list.id, data)
-  );
-
   const renderCardsContent = (): React.ReactNode => {
     if (list.cards.length > 0) {
       return list.cards.map(renderCard);
@@ -106,11 +101,8 @@ function List({
     <>
       <div className={classes.container}>
         <Editable
-          name="title"
-          value={values.title}
-          onChange={onInputChange}
-          handleSubmit={submit}
-          error={errors?.title || ''}
+          {...getFieldProps('title')}
+          onSave={(): Promise<boolean> => submit('title')}
           discardChanges={discardChanges}
           className={classes.title}
           isDisabled={isEditing || isDeleting}

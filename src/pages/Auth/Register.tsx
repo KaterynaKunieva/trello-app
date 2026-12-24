@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import classes from './auth.module.scss';
 import Input from '../../common/components/UI/Input/Input';
 import Button from '../../common/components/UI/Button/Button';
-import useCreateForm from '../../common/hooks/useCreateForm/useCreateForm';
+import useSubmitForm from '../../common/hooks/useSubmitForm/useSubmitForm';
 import {
   DEFAULT_REGISTER_VALUES,
   RegisterForm,
@@ -19,7 +19,7 @@ import { extractErrorMessage } from '../../common/utils/errors';
 function Register(): React.JSX.Element {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { values, errors, isValidForm, isLoading, onInputChange, onBlur, submit } = useCreateForm(
+  const { values, validation, isLoading, submit, getFieldProps } = useSubmitForm(
     DEFAULT_REGISTER_VALUES,
     REGISTER_VALIDATION_RULES,
     async (data: RegisterForm): Promise<void> => {
@@ -48,30 +48,22 @@ function Register(): React.JSX.Element {
         <h1 className={classes.title}>Register</h1>
         <form className={classes.form} onSubmit={submit}>
           <Input
-            value={values.email}
-            error={errors.email}
             text="Email"
             type="email"
-            name="email"
             className={classes.input}
             autoComplete="email"
-            onChange={onInputChange}
-            onBlur={onBlur}
             formNoValidate
+            {...getFieldProps('email')}
           />
           <Input
-            value={values.password}
-            error={errors.password}
             text="Password"
             type="password"
-            name="password"
             className={classes.input}
             autoComplete="new-password"
-            onChange={onInputChange}
-            onBlur={onBlur}
+            {...getFieldProps('password')}
           />
           {/* password complexity level */}
-          {values.password.trim() !== '' ? (
+          {values.password !== '' ? (
             <div className={classes.complexityBar}>
               {PASSWORD_LEVELS.map((lvl, i) => (
                 <div
@@ -86,17 +78,13 @@ function Register(): React.JSX.Element {
             </div>
           ) : null}
           <Input
-            value={values.repeat_password}
-            error={errors.repeat_password}
             text="Repeat password"
             type="password"
-            name="repeat_password"
             className={classes.input}
             autoComplete="new-password"
-            onChange={onInputChange}
-            onBlur={onBlur}
+            {...getFieldProps('repeat_password')}
           />
-          <Button type="submit" disabled={isLoading || !isValidForm} variant="secondary">
+          <Button type="submit" disabled={isLoading || !validation.isValid} variant="secondary">
             Register
           </Button>
         </form>

@@ -1,7 +1,6 @@
 import React, {
   PropsWithChildren,
   TextareaHTMLAttributes,
-  FocusEvent,
   KeyboardEvent,
   DragEvent,
   useState,
@@ -14,16 +13,15 @@ import classes from './editable.module.scss';
 import { CloseButton } from '../../icons';
 import Button from '../Button/Button';
 import TextError from '../TextError/TextError';
-import { FormElement } from '../../../hooks/useFormData/types';
 
 interface Props extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   name: string;
-  error: string;
+  error?: string;
   isDisabled?: boolean;
   submitOnEnter?: boolean;
   showSaveButton?: boolean;
   discardChanges: () => void;
-  handleSubmit?: (e: FocusEvent<FormElement> | KeyboardEvent<FormElement> | string) => Promise<boolean>;
+  onSave?: () => Promise<boolean>;
   onEditableChange?: (isEditable: boolean) => void;
 }
 
@@ -34,7 +32,7 @@ function Editable({
   submitOnEnter = true,
   showSaveButton = false,
   discardChanges,
-  handleSubmit,
+  onSave,
   onEditableChange,
   className,
   children,
@@ -61,10 +59,10 @@ function Editable({
   };
 
   const submitAndValidate = async (): Promise<void> => {
-    if (!isEditable || isDisabled || !handleSubmit) {
+    if (!isEditable || isDisabled || !onSave) {
       return;
     }
-    const res = await handleSubmit(name);
+    const res = await onSave();
     if (res) {
       setIsEditable(false);
       onEditableChange?.(false);

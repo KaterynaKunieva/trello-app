@@ -1,33 +1,21 @@
-import { CreateCardDto } from '../types/CardDtos';
+import { TITLE_FIELD_CONFIG } from '../../../common/validation/rules';
+import { FormSchema } from '../../../common/validation/types';
+import ICard from '../types/ICard';
 
-export type CardFormValues = CreateCardDto;
+type CardFormValues = Pick<ICard, 'title' | 'description'> & {
+  deadline: NonNullable<ICard['custom']>['deadline'];
+};
 
-const VALIDATION_RULES = {
-  title: {
-    rules: {
-      required: true,
-      pattern: {
-        value: /^[A-Za-zА-Яа-яІіЇїЄєҐґ\d_.:&"/\s-]+$/,
-        message: 'Allowed symbols in title: letters, numbers and -._:',
-      },
-    },
-  },
-  position: {
-    rules: {
-      required: true,
-      min: 0,
-    },
-  },
+type CardTitleForm = Pick<CardFormValues, 'title'>;
+
+const VALIDATION_RULES: FormSchema<CardFormValues> = {
+  title: TITLE_FIELD_CONFIG,
 };
 
 const DEFAULT_CREATE_VALUES: CardFormValues = {
   title: '',
-  position: 0,
-  list_id: '',
   description: '',
-  custom: {
-    deadline: '',
-  },
+  deadline: '',
 };
 
-export { VALIDATION_RULES, DEFAULT_CREATE_VALUES };
+export { VALIDATION_RULES, DEFAULT_CREATE_VALUES, type CardFormValues, type CardTitleForm };

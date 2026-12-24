@@ -1,5 +1,4 @@
 import { ReorderAction } from '../../dnd/utils/reorder';
-import { Id } from '../../../common/interfaces/common';
 import IList from './IList';
 
 type CreateListDto = Partial<IList> & {
@@ -7,8 +6,10 @@ type CreateListDto = Partial<IList> & {
   position: number;
 };
 
-type UpdateListDto = Partial<IList> & { id: Id; board_id?: Id };
+type UpdateListDto = Partial<IList>;
+
+type UpdateListTitleForm = Pick<IList, 'title'>;
 
 type ReorderListAction = ReorderAction<IList>;
 
-export { CreateListDto, UpdateListDto, ReorderListAction };
+export { CreateListDto, UpdateListDto, ReorderListAction, UpdateListTitleForm };

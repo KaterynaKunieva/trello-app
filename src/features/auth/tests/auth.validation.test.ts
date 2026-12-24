@@ -1,4 +1,11 @@
-import { getPasswordLevel, PASSWORD_LEVELS, REGISTER_VALIDATION_RULES } from '../data/auth.validation';
+import createValidator from '../../../common/validation/engine';
+import {
+  getPasswordLevel,
+  LOGIN_VALIDATION_RULES,
+  PASSWORD_LEVELS,
+  REGISTER_VALIDATION_RULES,
+  RegisterForm,
+} from '../data/auth.validation';
 
 describe('getPasswordLevel', () => {
   it.each([
@@ -21,16 +28,27 @@ describe('getPasswordLevel', () => {
   });
 });
 
-describe('REGISTER_VALIDATION_RULES.password', () => {
-  const { pattern, validate } = REGISTER_VALIDATION_RULES.password.rules;
+describe('REGISTER_VALIDATION_RULES', () => {
+  const validator = createValidator(REGISTER_VALIDATION_RULES);
+
+  const makeForm = (overrides: Partial<RegisterForm> = {}): RegisterForm => ({
+    email: 'user@example.com',
+    password: 'Abcde1',
+    repeat_password: 'Abcde1',
+    ...overrides,
+  });
 
   it.each([
     ['Abcde1', true],
     ['Abcde1!', true],
     ['Abcdef', false],
     ['abcde1', false],
-  ])('complexity validator: "%s" -> %s', (password, isValid) => {
-    expect(validate.value(password)).toBe(isValid);
+  ])('password_complexity rule: "%s" -> isPassed %s (hint severity)', (password, isPassed) => {
+    const result = validator.validateForm(makeForm({ password, repeat_password: password })).results.password;
+    const complexity = result?.results.find((r) => r.id === 'password_complexity');
+    expect(complexity).toBeDefined();
+    expect(complexity?.severity).toBe('hint');
+    expect(complexity?.isPassed).toBe(isPassed);
   });
 
   it.each([
@@ -38,12 +56,48 @@ describe('REGISTER_VALIDATION_RULES.password', () => {
     [' Abcde1', false],
     ['Abcde1 ', false],
     ['Abc de1', false],
-  ])('no-spaces pattern: "%s" -> %s', (password, isValid) => {
-    expect(pattern.value.test(password)).toBe(isValid);
+  ])('no-spaces pattern on password: "%s" -> isValid %s', (password, isValid) => {
+    const result = validator.validateForm(makeForm({ password, repeat_password: password })).results.password;
+    expect(result?.isValid).toBe(isValid);
   });
 
-  it('does not trim passwords', () => {
-    expect(REGISTER_VALIDATION_RULES.password.rules.trim).toBe(false);
-    expect(REGISTER_VALIDATION_RULES.repeat_password.rules.trim).toBe(false);
+  it('trims email but does not trim password or repeat_password', () => {
+    const transformed = validator.transformForm({
+      email: '  user@example.com  ',
+      password: ' Abcde1 ',
+      repeat_password: ' Abcde1 ',
+    });
+    expect(transformed).toEqual({
+      email: 'user@example.com',
+      password: ' Abcde1 ',
+      repeat_password: ' Abcde1 ',
+    });
+  });
+
+  it('validates repeat_password equality against password and tracks dependency', () => {
+    expect(validator.getDependents('password')).toContain('repeat_password');
+    expect(validator.validateForm(makeForm({ repeat_password: 'Abcde1' })).results.repeat_password?.isValid).toBe(true);
+    expect(validator.validateForm(makeForm({ repeat_password: 'Abcde1 ' })).results.repeat_password?.isValid).toBe(
+      false
+    );
+    expect(validator.validateForm(makeForm({ repeat_password: 'Other1' })).results.repeat_password?.isValid).toBe(
+      false
+    );
+  });
+});
+
+describe('LOGIN_VALIDATION_RULES', () => {
+  const validator = createValidator(LOGIN_VALIDATION_RULES);
+
+  it('trims email and validates email pattern', () => {
+    expect(validator.transformField('email', '  a@b.co  ')).toBe('a@b.co');
+    expect(validator.validateForm({ email: '  a@b.co  ', password: 'x' }).results.email?.isValid).toBe(true);
+    expect(validator.validateForm({ email: 'bad-email', password: 'x' }).results.email?.isValid).toBe(false);
+  });
+
+  it('requires password without trimming it', () => {
+    expect(validator.transformField('password', ' secret ')).toBe(' secret ');
+    expect(validator.validateForm({ email: 'a@b.co', password: '' }).results.password?.isValid).toBe(false);
+    expect(validator.validateForm({ email: 'a@b.co', password: ' secret ' }).results.password?.isValid).toBe(true);
   });
 });

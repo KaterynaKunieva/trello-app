@@ -3,8 +3,8 @@ import classes from './boardContent.module.scss';
 import Button from '../../../../common/components/UI/Button/Button';
 import Loader from '../../../../common/components/UI/Loader/Loader';
 import { getCssBackground } from '../../../../common/utils/base64';
-import useEditForm from '../../../../common/hooks/useEditForm/useEditForm';
-import { DEFAULT_VALUES, VALIDATION_RULES } from '../../data/boardValidation';
+import useInlineEditForm from '../../../../common/hooks/useInlineEditForm/useInlineEditForm';
+import { DEFAULT_VALUES, FormBoardData, VALIDATION_RULES } from '../../data/boardValidation';
 import { UpdateBoardDto } from '../../types/BoardDtos';
 import useBoardContext from '../../hooks/useBoardContext';
 import { useAppSelector } from '../../../../app/hooks';
@@ -18,11 +18,33 @@ function BoardContent(): React.JSX.Element {
 
   const { isBoardDeleting, openCreateListModal, openDeleteBoardModal } = useModalsContext();
 
-  const editForm = useEditForm<UpdateBoardDto>(boardData ?? DEFAULT_VALUES, VALIDATION_RULES, updateBoard);
+  const update = async (formValues: Partial<FormBoardData>): Promise<void> => {
+    if (!boardData) {
+      return;
+    }
+    const { background, ...notNested } = formValues;
+    const data: UpdateBoardDto = {
+      id: boardData.id,
+      ...notNested,
+    };
+    if (background !== undefined) {
+      data.custom = { background };
+    }
+    await updateBoard(data);
+  };
+
+  const editForm = useInlineEditForm<FormBoardData>(
+    {
+      title: boardData?.title ?? DEFAULT_VALUES.title,
+      background: boardData?.custom.background ?? DEFAULT_VALUES.background,
+    },
+    VALIDATION_RULES,
+    update
+  );
 
   const backgroundValue = useMemo(
-    (): string => getCssBackground(editForm.values.custom?.background || boardData?.custom.background || ''),
-    [editForm.values.custom?.background, boardData?.custom.background]
+    (): string => getCssBackground(editForm.values.background || boardData?.custom.background || ''),
+    [editForm.values.background, boardData?.custom.background]
   );
 
   const handleToggleBoardMember = async (isJoined: boolean): Promise<void> => {
@@ -46,13 +68,8 @@ function BoardContent(): React.JSX.Element {
         users={boardData.custom?.users}
         currentUser={currentUser}
         onToggleJoin={handleToggleBoardMember}
-        formTitleValue={editForm.values.title ?? ''}
-        backgroundValue={editForm.values?.custom?.background ?? ''}
-        titleError={editForm.errors?.title}
+        editForm={editForm}
         isDisabled={editForm.isLoading || isBoardDeleting}
-        onInputChange={editForm.onInputChange}
-        onSubmit={editForm.submit}
-        onDiscardChanges={editForm.discardChanges}
         onDeleteClick={openDeleteBoardModal}
       />
 

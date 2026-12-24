@@ -9,7 +9,7 @@ import { CreateListDto, ReorderListAction, UpdateListDto } from '../../lists/typ
 import ICard from '../../cards/types/ICard';
 import { Id, IUser, UpdateUsersDto } from '../../../common/interfaces/common';
 import { toggleUserInList } from '../../../common/utils/users';
-import { CreateCardDto, UpdateCardDto } from '../../cards/types/CardDtos';
+import { CreateCardInput, UpdateCardDto } from '../../cards/types/CardDtos';
 import { getCrossListCardUpdates, getDeleteCardUpdates, getSameListCardUpdates } from '../../cards/data/cardPosition';
 import { inputValueIntoDateTimeApi } from '../../../common/utils/datetime';
 import { extractErrorMessage } from '../../../common/utils/errors';
@@ -27,7 +27,7 @@ export type UseBoardReturn = {
   updateList: (id: Id, data: UpdateListDto) => Promise<void>;
   deleteList: (id: Id) => Promise<void>;
   updateListPosition: (list: IList, position: number) => Promise<void>;
-  createCard: (dto: CreateCardDto) => Promise<void>;
+  createCard: (dto: CreateCardInput) => Promise<void>;
   updateCardPosition: (card: ICard, position: number, listId: Id | null) => Promise<void>;
   deleteCard: (id: Id) => Promise<void>;
   updateCard: (data: UpdateCardDto) => Promise<void>;
@@ -262,7 +262,7 @@ export function useBoard(boardId: Id): UseBoardReturn {
     }
   };
 
-  const createCard = async (values: CreateCardDto): Promise<void> => {
+  const createCard = async (values: CreateCardInput): Promise<void> => {
     const targetList = board?.lists.find((l) => l.id === values.list_id);
     const nextPosition = targetList ? targetList.cards.length : 0;
 
