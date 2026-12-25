@@ -56,3 +56,29 @@
     }
   }
 }
+.hints {
+  position: absolute;
+  top: 0;
+  left: calc(100% + get(icon-padding));
+  width: 200px;
+  padding: 5px;
+  background: get(secondary-color);
+  border: 1px solid get(primary-color);
+  border-radius: get(card-radius);
+  display: none;
+}
+.hint {
+  color: get(error-color);
+  &.isPassed {
+    color: get(password-very-strong);
+    text-decoration: line-through;
+  }
+}
+.passwordField {
+  position: relative;
+  &:focus-within {
+    .hints {
+      display: block;
+    }
+  }
+}

@@ -9,12 +9,13 @@ import {
   DEFAULT_REGISTER_VALUES,
   RegisterForm,
   REGISTER_VALIDATION_RULES,
-  getPasswordLevel,
   PASSWORD_LEVELS,
+  getPasswordLevel,
 } from '../../features/auth/data/auth.validation';
 import { useAppDispatch } from '../../app/hooks';
 import { register } from '../../features/auth/data/auth.slice';
 import { extractErrorMessage } from '../../common/utils/errors';
+import TextError from '../../common/components/UI/TextError/TextError';
 
 function Register(): React.JSX.Element {
   const dispatch = useAppDispatch();
@@ -39,8 +40,9 @@ function Register(): React.JSX.Element {
       }
     }
   );
-
+  const { error: pwdError, ...pwdProps } = getFieldProps('password');
   const pwdLevel = getPasswordLevel(values.password);
+  const pwdHints = validation.results.password?.hints ?? [];
 
   return (
     <div className={classes.authPage}>
@@ -55,28 +57,39 @@ function Register(): React.JSX.Element {
             formNoValidate
             {...getFieldProps('email')}
           />
-          <Input
-            text="Password"
-            type="password"
-            className={classes.input}
-            autoComplete="new-password"
-            {...getFieldProps('password')}
-          />
-          {/* password complexity level */}
-          {values.password !== '' ? (
-            <div className={classes.complexityBar}>
-              {PASSWORD_LEVELS.map((lvl, i) => (
-                <div
-                  key={lvl.id}
-                  data-level={lvl.id}
-                  className={`${classes.complexityPart} ${i <= pwdLevel ? classes.isFilled : ''}`}
-                >
-                  <div className={classes.complexityColor} />
-                  <p className={classes.complexityLabel}>{lvl.label}</p>
+          <div className={classes.passwordField}>
+            <Input
+              text="Password"
+              type="password"
+              className={classes.input}
+              autoComplete="new-password"
+              {...pwdProps}
+            />
+            {/* password complexity bar */}
+            {values.password !== '' ? (
+              <div className={classes.complexityBar}>
+                {PASSWORD_LEVELS.map((lvl, i) => (
+                  <div
+                    key={lvl.id}
+                    data-level={lvl.id}
+                    className={`${classes.complexityPart} ${i <= pwdLevel ? classes.isFilled : ''}`}
+                  >
+                    <div className={classes.complexityColor} />
+                    <p className={classes.complexityLabel}>{lvl.label}</p>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            {/* hints */}
+            <div className={classes.hints}>
+              {pwdHints.map((ruleResult) => (
+                <div key={ruleResult.id} className={`${classes.hint} ${ruleResult.isPassed ? classes.isPassed : ''}`}>
+                  {ruleResult.message}
                 </div>
               ))}
             </div>
-          ) : null}
+            <TextError>{pwdError}</TextError>
+          </div>
           <Input
             text="Repeat password"
             type="password"

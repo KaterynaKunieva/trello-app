@@ -19,6 +19,7 @@ export type RuleResult = {
 export type FieldValidationResult = {
   isValid: boolean;
   errors: string[];
+  hints: RuleResult[];
   results: RuleResult[];
 };
 

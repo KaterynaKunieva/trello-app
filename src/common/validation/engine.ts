@@ -52,18 +52,23 @@ function createValidator<TForm extends Record<string, unknown>>(schema: FormSche
     const isRequired = fieldSchema?.rules?.some((rule) => rule.isRequired);
 
     const errors: string[] = [];
+    const hints: RuleResult[] = [];
     const results: RuleResult[] = [];
 
     // don't validate optional empty fields
     if (isRequired || !isEmptyValue(value)) {
       fieldSchema?.rules?.forEach((rule) => {
         const isRulePassed = rule.validate(value, values);
-        results.push({
+        const result = {
           id: rule.id,
           message: rule.message,
           severity: rule.severity,
           isPassed: isRulePassed,
-        });
+        };
+        results.push(result);
+        if (rule.severity === 'hint') {
+          hints.push(result);
+        }
         if (!isRulePassed && rule.severity === 'error') {
           errors.push(rule.message);
         }
@@ -73,6 +78,7 @@ function createValidator<TForm extends Record<string, unknown>>(schema: FormSche
     return {
       isValid: errors.length === 0,
       errors,
+      hints,
       results,
     };
   }

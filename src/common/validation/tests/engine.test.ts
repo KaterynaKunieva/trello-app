@@ -78,7 +78,7 @@ describe('createValidator', () => {
 
     it('skips optional empty fields', () => {
       const result = validator.validateForm({ email: '', password: '', confirm: '', nickname: '   ' }).results.nickname;
-      expect(result).toEqual({ isValid: true, errors: [], results: [] });
+      expect(result).toEqual({ isValid: true, errors: [], hints: [], results: [] });
     });
 
     it('validates optional non-empty fields', () => {
@@ -100,6 +100,14 @@ describe('createValidator', () => {
         .password;
       expect(result?.isValid).toBe(true);
       expect(result?.errors).toEqual([]);
+      expect(result?.hints).toEqual([
+        {
+          id: 'has_digit',
+          message: 'Add a digit for stronger password',
+          severity: 'hint',
+          isPassed: false,
+        },
+      ]);
       expect(result?.results).toEqual([
         { id: 'required', message: 'Password required', severity: 'error', isPassed: true },
         { id: 'minLength_6', message: 'Too short', severity: 'error', isPassed: true },
@@ -108,6 +116,21 @@ describe('createValidator', () => {
           message: 'Add a digit for stronger password',
           severity: 'hint',
           isPassed: false,
+        },
+      ]);
+    });
+
+    it('keeps passed hint rules in hints with isPassed true', () => {
+      const result = validator.validateForm({ email: '', password: 'abcdef1', confirm: '', nickname: '' }).results
+        .password;
+      expect(result?.isValid).toBe(true);
+      expect(result?.errors).toEqual([]);
+      expect(result?.hints).toEqual([
+        {
+          id: 'has_digit',
+          message: 'Add a digit for stronger password',
+          severity: 'hint',
+          isPassed: true,
         },
       ]);
     });
