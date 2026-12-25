@@ -8,7 +8,6 @@ const instance = axios.create({
   baseURL: API_CONFIG.baseURL,
   headers: {
     'Content-Type': 'application/json',
-    Authorization: 'Bearer 123',
   },
 });
 
@@ -31,7 +30,19 @@ instance.interceptors.response.use(
   (err: unknown): Promise<GeneralApiError> => {
     loader.hide();
     const message = processErrorMessage(err);
-    return Promise.reject(new GeneralApiError(message, err));
+
+    if (axios.isAxiosError(err)) {
+      return Promise.reject(
+        new GeneralApiError(message, {
+          status: err.response?.status,
+          config: err.config,
+          data: err.response?.data,
+          originalError: err,
+        })
+      );
+    }
+
+    return Promise.reject(new GeneralApiError(message, { originalError: err }));
   }
 );
 

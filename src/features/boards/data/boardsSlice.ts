@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice, isFulfilled, isPending, isRejected, Payl
 import IBoard from '../types/IBoard';
 import { boardService } from './boardService';
 import { CreateBoardDto } from '../types/BoardDtos';
+import { logoutThunk } from '../../auth/data/auth.slice';
 
 interface BoardsState {
   isLoading: boolean;
@@ -42,6 +43,7 @@ const boardsSlice = createSlice({
       .addCase(fetchBoards.rejected, (state, action) => {
         state.error = action.error.message ?? 'Error loading boards';
       })
+      .addCase(logoutThunk.fulfilled, () => initialState)
       .addMatcher(isBoardsPending, (state) => {
         state.isLoading = true;
         state.error = null;

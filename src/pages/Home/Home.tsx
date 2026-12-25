@@ -21,7 +21,7 @@ function Home(): React.JSX.Element {
 
   if (!boards) {
     return (
-      <div className={classes.boards}>
+      <div className={classes.statusContainer}>
         {error ? (
           <p className={classes.message}>{error}. Please try to reload the page.</p>
         ) : (
@@ -42,7 +42,7 @@ function Home(): React.JSX.Element {
 
             return (
               <Link to={`/board/${board.id}`} key={board.id} className={classes.board}>
-                <Board title={board.title} style={{ ...board.custom, background }} />
+                <Board title={board.title} style={background ? { background } : undefined} />
               </Link>
             );
           })

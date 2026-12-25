@@ -1,7 +1,7 @@
 import React from 'react';
 import Input from '../../../../common/components/UI/Input/Input';
 import Button from '../../../../common/components/UI/Button/Button';
-import useCreateForm from '../../../../common/hooks/useCreateForm/useCreateForm';
+import useSubmitForm from '../../../../common/hooks/useSubmitForm/useSubmitForm';
 import { CreateListDto } from '../../types/ListDtos';
 import { DEFAULT_VALUES, VALIDATION_RULES } from '../../data/listValidation';
 
@@ -16,7 +16,7 @@ function CreateList({ onSubmit, onSuccess }: Readonly<Props>): React.JSX.Element
     onSuccess?.();
   };
 
-  const { values, errors, isValidForm, isLoading, onInputChange, onBlur, submit } = useCreateForm(
+  const { validation, isLoading, getFieldProps, submit } = useSubmitForm(
     DEFAULT_VALUES,
     VALIDATION_RULES,
     handleSubmit
@@ -24,16 +24,8 @@ function CreateList({ onSubmit, onSuccess }: Readonly<Props>): React.JSX.Element
 
   return (
     <form onSubmit={submit}>
-      <Input
-        text="Title"
-        type="text"
-        name="title"
-        value={values.title}
-        onChange={onInputChange}
-        onBlur={onBlur}
-        error={errors?.title}
-      />
-      <Button disabled={isLoading || !isValidForm} type="submit" variant="secondary">
+      <Input text="Title" type="text" {...getFieldProps('title')} />
+      <Button disabled={isLoading || !validation.isValid} type="submit" variant="secondary">
         Create
       </Button>
     </form>

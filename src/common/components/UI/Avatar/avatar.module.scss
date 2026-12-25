@@ -1,0 +1,16 @@
+@use '../../../../styles/variables' as *;
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: get(board-col-bg);
+  color: get(primary-color);
+  font-size: get(font-size-label);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}

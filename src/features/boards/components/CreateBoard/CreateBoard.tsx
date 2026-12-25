@@ -2,13 +2,13 @@ import React from 'react';
 import { toast } from 'sonner';
 import Input from '../../../../common/components/UI/Input/Input';
 import Button from '../../../../common/components/UI/Button/Button';
-import useCreateForm from '../../../../common/hooks/useCreateForm/useCreateForm';
+import useSubmitForm from '../../../../common/hooks/useSubmitForm/useSubmitForm';
 import { useAppDispatch } from '../../../../app/hooks';
 import { createBoard } from '../../data/boardsSlice';
-import { DEFAULT_VALUES, VALIDATION_RULES } from '../../data/boardValidation';
+import { DEFAULT_VALUES, FormBoardData, VALIDATION_RULES } from '../../data/boardValidation';
 import { CreateBoardDto } from '../../types/BoardDtos';
 import { extractErrorMessage } from '../../../../common/utils/errors';
-import { IMAGE_MIME_TYPES } from '../../../../common/constants';
+import FileInput from '../../../../common/components/UI/FileInput/FileInput';
 
 type Props = {
   onSuccess?: () => void;
@@ -17,9 +17,15 @@ type Props = {
 function CreateBoard({ onSuccess }: Readonly<Props>): React.JSX.Element {
   const dispatch = useAppDispatch();
 
-  const create = async (formValues: CreateBoardDto): Promise<void> => {
+  const create = async (formValues: FormBoardData): Promise<void> => {
     try {
-      await dispatch(createBoard(formValues)).unwrap();
+      const data: CreateBoardDto = {
+        title: formValues.title,
+        custom: {
+          background: formValues.background,
+        },
+      };
+      await dispatch(createBoard(data)).unwrap();
       toast.success('Board created successfully');
       onSuccess?.();
     } catch (err: unknown) {
@@ -28,34 +34,24 @@ function CreateBoard({ onSuccess }: Readonly<Props>): React.JSX.Element {
     }
   };
 
-  const { values, errors, isValidForm, isLoading, onInputChange, onBlur, submit } = useCreateForm<CreateBoardDto>(
+  const { values, validation, isLoading, getFieldProps, setFieldValue, submit } = useSubmitForm(
     DEFAULT_VALUES,
     VALIDATION_RULES,
     create
   );
 
+  const rawBg = values.background ?? '';
+  const colorValue = /^#[0-9a-fA-F]{6}$/.test(rawBg) ? rawBg : '#ffffff';
+
   return (
     <form onSubmit={submit}>
-      <Input
-        text="Title"
-        type="text"
-        name="title"
-        value={values.title}
-        onChange={onInputChange}
-        onBlur={onBlur}
-        error={errors?.title}
+      <Input text="Title" type="text" {...getFieldProps('title')} />
+      <Input text="Background" type="color" {...getFieldProps('background')} value={colorValue} />
+      <FileInput
+        setValue={(value): void => setFieldValue('background', value)}
+        name={getFieldProps('background').name}
       />
-      <Input
-        text="Background"
-        type="color"
-        value={values.custom?.background ?? ''}
-        onChange={onInputChange}
-        onBlur={onBlur}
-        name="custom.background"
-        error={errors?.custom?.background}
-      />
-      <Input type="file" accept={IMAGE_MIME_TYPES} onChange={onInputChange} name="custom.background" />
-      <Button disabled={isLoading || !isValidForm} type="submit" variant="secondary">
+      <Button disabled={isLoading || !validation.isValid} type="submit" variant="secondary">
         Create
       </Button>
     </form>

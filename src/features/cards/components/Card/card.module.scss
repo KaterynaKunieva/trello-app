@@ -18,16 +18,13 @@
   &:hover .deleteBtn {
     opacity: 1;
   }
-  &.disabled {
-    pointer-events: none;
-  }
 }
 
 .title {
   font-weight: 600;
   font-size: get(font-size-card-title);
+  line-height: 20px;
   word-wrap: break-word;
   overflow: hidden;
   color: get(primary-color);
-  text-transform: uppercase;
 }

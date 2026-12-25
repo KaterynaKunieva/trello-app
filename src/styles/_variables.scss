@@ -10,6 +10,7 @@ $breakpoint-mobile: 768px;
 
 $variables: (
   font-family: Arial,
+  header-height: 50px,
   btn-min-width: 150px,
   btn-radius: 3px,
   btn-padding: 5px 10px,
@@ -46,6 +47,10 @@ $themes: (
     board-col-bg: #e6e7e7,
     board-card-color: #fff,
     error-color: red,
+    password-weak: #e74c3c,
+    password-medium: #e67e22,
+    password-strong: #f1c40f,
+    password-very-strong: #2ecc71,
   ),
 );
 

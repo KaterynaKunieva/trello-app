@@ -1,24 +1,18 @@
-import IBoard from '../types/IBoard';
+import { TITLE_FIELD_CONFIG } from '../../../common/validation/rules';
+import { FormSchema } from '../../../common/validation/types';
 
-const VALIDATION_RULES = {
-  title: {
-    rules: {
-      required: true,
-      pattern: {
-        value: /^[A-Za-z_.-\s]+$/,
-        message: 'Allowed symbols in title: A-Z, a-z, -._',
-      },
-    },
-  },
+type FormBoardData = {
+  title: string;
+  background: string;
 };
 
-const DEFAULT_VALUES: IBoard = {
-  id: '',
+const VALIDATION_RULES: FormSchema<FormBoardData> = {
+  title: TITLE_FIELD_CONFIG,
+};
+
+const DEFAULT_VALUES: FormBoardData = {
   title: '',
-  custom: {
-    background: '#ffffff',
-  },
-  lists: [],
+  background: '#ffffff',
 };
 
-export { VALIDATION_RULES, DEFAULT_VALUES };
+export { VALIDATION_RULES, DEFAULT_VALUES, type FormBoardData };

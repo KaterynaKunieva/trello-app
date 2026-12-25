@@ -1,29 +1,28 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import Modal from '../../../../common/components/UI/Modal/Modal';
 import Editable from '../../../../common/components/UI/Editable/Editable';
 import Input from '../../../../common/components/UI/Input/Input';
-import Button from '../../../../common/components/UI/Button/Button';
 import { useAppSelector } from '../../../../app/hooks';
 import { selectCardById, selectLists } from '../../../boards/data/boardSlice';
-import { useBoard } from '../../../boards/hooks/useBoard';
-import useEditForm from '../../../../common/hooks/useEditForm/useEditForm';
-import { VALIDATION_RULES } from '../../data/cardValidation';
-import { UpdateCardDto } from '../../types/CardDtos';
+import useBoardContext from '../../../boards/hooks/useBoardContext';
+import useInlineEditForm from '../../../../common/hooks/useInlineEditForm/useInlineEditForm';
+import { VALIDATION_RULES, CardFormValues } from '../../data/cardValidation';
 import { parseMarkdown } from '../../../../common/utils/markdown';
+import { dateTimeApiIntoInputValue } from '../../../../common/utils/datetime';
+import { buildToggleUserDto, resolveUsersByIds } from '../../../../common/utils/users';
+import MembersList from '../../../../common/components/UI/MembersList/MembersList';
 import classes from './cardModal.module.scss';
-
-const INITIAL_MOCK_USERS = ['JD', 'AK'];
-const CURRENT_MOCK_USER = 'ME';
+import { UpdateCardDto } from '../../types/CardDtos';
 
 function CardModal(): React.JSX.Element | null {
   const { board_id: boardId = '', card_id: cardId } = useParams<{ board_id: string; card_id: string }>();
   const navigate = useNavigate();
-  const { board: boardData, updateCard, updateCardPosition } = useBoard(boardId);
+  const { board: boardData, updateCard, updateCardPosition, updateCardUsers } = useBoardContext();
   const card = useAppSelector((state) => selectCardById(state, cardId));
   const lists = useAppSelector(selectLists);
-  const [members, setMembers] = useState<string[]>(INITIAL_MOCK_USERS);
+  const currentUser = useAppSelector((state) => state.auth.user);
 
   useEffect(() => {
     if (boardData && String(boardData.id) === boardId && !card) {
@@ -33,28 +32,31 @@ function CardModal(): React.JSX.Element | null {
   }, [boardData, boardId, card, navigate]);
 
   const initialValues = useMemo(
-    (): UpdateCardDto => ({
-      id: card?.id ?? '',
-      list_id: card?.list_id ?? '',
+    (): CardFormValues => ({
       title: card?.title ?? '',
       description: card?.description ?? '',
-      custom: {
-        deadline: card?.custom?.deadline ?? '',
-      },
+      deadline: dateTimeApiIntoInputValue(card?.custom?.deadline) ?? '',
     }),
     [card]
   );
 
-  const handleUpdateCard = async (data: UpdateCardDto): Promise<void> => {
+  const handleUpdateCard = async (formValues: Partial<CardFormValues>): Promise<void> => {
     if (!card) return;
-    await updateCard({
-      ...data,
+    const { deadline, ...notNested } = formValues;
+    const data: UpdateCardDto = {
       id: card.id,
       list_id: card.list_id,
-    });
+      ...notNested,
+    };
+    if (deadline !== undefined) {
+      data.custom = {
+        deadline,
+      };
+    }
+    await updateCard(data);
   };
 
-  const editForm = useEditForm<UpdateCardDto>(initialValues, VALIDATION_RULES, handleUpdateCard);
+  const editForm = useInlineEditForm<CardFormValues>(initialValues, VALIDATION_RULES, handleUpdateCard);
 
   if (!card) {
     return null;
@@ -67,12 +69,20 @@ function CardModal(): React.JSX.Element | null {
     await updateCardPosition(card, targetList.cards.length, targetList.id);
   };
 
-  const isJoined = members.includes(CURRENT_MOCK_USER);
+  const cardUsers = card.users ?? [];
+  const knownUsers = [
+    ...(boardData?.custom?.users ?? []),
+    ...(boardData?.users ?? []),
+    ...(currentUser ? [currentUser] : []),
+  ];
+  const cardMembers = resolveUsersByIds(cardUsers, knownUsers);
 
-  const handleToggleJoin = (): void => {
-    setMembers((prev) =>
-      prev.includes(CURRENT_MOCK_USER) ? prev.filter((u) => u !== CURRENT_MOCK_USER) : [...prev, CURRENT_MOCK_USER]
-    );
+  const handleToggleCardMember = async (isJoined: boolean): Promise<void> => {
+    if (!currentUser) return;
+    const isBlankString = typeof currentUser.id === 'string' && currentUser.id.trim() === '';
+    const numericId = Number(currentUser.id);
+    if (isBlankString || Number.isNaN(numericId) || !Number.isFinite(numericId)) return;
+    await updateCardUsers(card.id, buildToggleUserDto(numericId, isJoined));
   };
 
   const handleClose = (): void => {
@@ -84,11 +94,8 @@ function CardModal(): React.JSX.Element | null {
     <Modal className={classes.modal} isOpen close={handleClose}>
       <div className={classes.content}>
         <Editable
-          name="title"
-          value={editForm.values.title ?? ''}
-          onChange={editForm.onInputChange}
-          handleSubmit={editForm.submit}
-          error={editForm.errors?.title || ''}
+          {...editForm.getFieldProps('title')}
+          onSave={(): Promise<boolean> => editForm.submit('title')}
           discardChanges={editForm.discardChanges}
           className={classes.title}
           isDisabled={editForm.isLoading}
@@ -112,34 +119,19 @@ function CardModal(): React.JSX.Element | null {
         </p>
         <div className={classes.section}>
           <p className={classes.sectionLabel}>Members</p>
-          <div className={classes.membersRow}>
-            <Button type="button" variant="secondary" className={classes.joinBtn} onClick={handleToggleJoin}>
-              {isJoined ? 'Leave' : 'Join'}
-            </Button>
-            {members.length > 0 && (
-              <div className={classes.avatars}>
-                {members.map((user) => (
-                  <div key={user} className={classes.avatar}>
-                    {user}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <MembersList users={cardMembers} currentUser={currentUser} onToggleJoin={handleToggleCardMember} />
         </div>
 
         <div className={classes.section}>
           <p className={classes.sectionLabel}>Description</p>
           <Editable
-            name="description"
-            value={editForm.values.description ?? ''}
-            onChange={editForm.onInputChange}
-            handleSubmit={editForm.submit}
-            error={editForm.errors?.description || ''}
+            {...editForm.getFieldProps('description')}
+            onSave={(): Promise<boolean> => editForm.submit('description')}
             discardChanges={editForm.discardChanges}
             className={classes.description}
             isDisabled={editForm.isLoading}
             submitOnEnter={false}
+            showSaveButton
           >
             <p className={classes.description}>
               {card.description ? parseMarkdown(card.description) : 'Add a description...'}
@@ -148,13 +140,11 @@ function CardModal(): React.JSX.Element | null {
         </div>
 
         <Input
-          text="Deadline"
+          {...editForm.getFieldProps('deadline')}
+          value={editForm.values.deadline ?? ''}
           type="datetime-local"
-          name="custom.deadline"
-          value={editForm.values.custom?.deadline ?? ''}
-          onChange={editForm.onInputChange}
-          onBlur={editForm.submit}
-          error={editForm.errors?.custom?.deadline}
+          text="Deadline"
+          onBlur={(): Promise<boolean> => editForm.submit('deadline')}
           disabled={editForm.isLoading}
         />
       </div>

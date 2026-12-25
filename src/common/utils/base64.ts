@@ -1,9 +1,15 @@
-function convertToBase64(file: Blob): Promise<string | ArrayBuffer | null> {
+function convertToBase64(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
+    reader.onload = (): void => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Unexpected file reader result'));
+      }
+    };
+    reader.onerror = (): void => reject(reader.error ?? new Error('Failed to read file'));
     reader.readAsDataURL(file);
-    reader.onload = (): void => resolve(reader.result);
-    reader.onerror = (error): void => reject(error);
   });
 }
 
@@ -18,4 +24,4 @@ function getCssBackground(str: string): string {
   return str;
 }
 
-export { convertToBase64, isBase64, getCssBackground };
+export { convertToBase64, getCssBackground };

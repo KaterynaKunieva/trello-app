@@ -2,7 +2,8 @@ import { createSlice, createAsyncThunk, isPending, isFulfilled, PayloadAction, i
 import IBoard from '../types/IBoard';
 import { normalizePositions, PositionsDto } from '../../dnd/utils/reorder';
 import { boardService } from './boardService';
-import { Id } from '../../../common/interfaces/common';
+import { Id, UpdateUsersDto } from '../../../common/interfaces/common';
+import { isValidAvatarUser } from '../../../common/utils/users';
 import { UpdateBoardDto } from '../types/BoardDtos';
 import { CreateListDto, UpdateListDto } from '../../lists/types/ListDtos';
 import IList from '../../lists/types/IList';
@@ -10,6 +11,7 @@ import { listService } from '../../lists/data/listService';
 import { cardService } from '../../cards/data/cardService';
 import { CreateCardDto, UpdateCardDto, UpdateCardPositionDto } from '../../cards/types/CardDtos';
 import ICard from '../../cards/types/ICard';
+import { logoutThunk } from '../../auth/data/auth.slice';
 
 interface BoardState {
   isLoading: boolean;
@@ -38,6 +40,13 @@ export const fetchBoard = createAsyncThunk<IBoard, Id>('board/fetchBoard', async
 
   const sortedBoard = {
     ...data,
+    users: (data.users || []).filter(isValidAvatarUser),
+    custom: data.custom
+      ? {
+          ...data.custom,
+          ...(Array.isArray(data.custom.users) ? { users: data.custom.users.filter(isValidAvatarUser) } : {}),
+        }
+      : data.custom,
     lists: normalizePositions(normalizedLists || []),
   };
 
@@ -120,6 +129,14 @@ export const updateCard = createAsyncThunk<void, { boardId: Id; data: UpdateCard
   }
 );
 
+export const updateCardUsers = createAsyncThunk<void, { boardId: Id; cardId: Id; data: UpdateUsersDto }>(
+  'board/updateCardUsers',
+  async ({ boardId, cardId, data }, { dispatch }) => {
+    await cardService.updateUsers(boardId, cardId, data);
+    await dispatch(fetchBoard(boardId)).unwrap();
+  }
+);
+
 const isBoardAction = (action: PayloadAction): boolean => action.type.startsWith('board/');
 const isBoardPending = (action: PayloadAction): boolean => isBoardAction(action) && isPending(action);
 const isBoardSettled = (action: PayloadAction): boolean =>
@@ -129,9 +146,10 @@ const boardSlice = createSlice({
   name: 'board',
   initialState,
   reducers: {
-    setBoard: (state, action) => {
+    setBoard: (state, action: PayloadAction<IBoard | null>) => {
       state.board = action.payload;
     },
+    clearBoard: () => initialState,
   },
   selectors: {
     selectCardById: (state, cardId?: string): ICard | null => {
@@ -149,6 +167,7 @@ const boardSlice = createSlice({
       .addCase(fetchBoard.rejected, (state, action) => {
         state.error = action.error.message ?? 'Error downloading board';
       })
+      .addCase(logoutThunk.fulfilled, () => initialState)
       .addMatcher(isBoardPending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -159,6 +178,6 @@ const boardSlice = createSlice({
   },
 });
 
-export const { setBoard } = boardSlice.actions;
+export const { setBoard, clearBoard } = boardSlice.actions;
 export const { selectCardById, selectLists } = boardSlice.selectors;
 export default boardSlice.reducer;

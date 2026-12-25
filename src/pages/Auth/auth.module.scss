@@ -1,0 +1,84 @@
+@use '../../styles/variables' as *;
+
+.authPage {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.title {
+  margin-bottom: 10px;
+  text-align: center;
+}
+.container {
+  width: 350px;
+  max-width: calc(100% - 25px);
+}
+.form {
+  width: 100%;
+}
+.input {
+  width: 100%;
+}
+.formText {
+  margin-top: 15px;
+  font-size: 14px;
+  text-align: center;
+  a {
+    text-decoration: underline;
+  }
+}
+.complexityBar {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 10px;
+  .complexityColor {
+    height: 5px;
+    opacity: 0.2;
+    border: 1px solid black;
+    transition: opacity 0.5s;
+  }
+  .isFilled .complexityColor {
+    opacity: 1;
+  }
+  .complexityLabel {
+    text-align: center;
+    margin-top: 2px;
+  }
+  .complexityPart {
+    flex: 1;
+  }
+  @each $level in (weak, medium, strong, very-strong) {
+    .complexityPart[data-level='#{$level}'] .complexityColor {
+      background: get('password-#{$level}');
+    }
+  }
+}
+.hints {
+  position: absolute;
+  top: 0;
+  left: calc(100% + get(icon-padding));
+  width: 200px;
+  padding: 5px;
+  background: get(secondary-color);
+  border: 1px solid get(primary-color);
+  border-radius: get(card-radius);
+  display: none;
+}
+.hint {
+  color: get(error-color);
+  &.isPassed {
+    color: get(password-very-strong);
+    text-decoration: line-through;
+  }
+}
+.passwordField {
+  position: relative;
+  &:focus-within {
+    .hints {
+      display: block;
+    }
+  }
+}

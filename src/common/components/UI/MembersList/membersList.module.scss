@@ -1,0 +1,20 @@
+@use '../../../../styles/variables' as *;
+
+.membersRow {
+  display: flex;
+  align-items: center;
+  gap: get(icon-padding);
+  flex-wrap: wrap;
+}
+
+.avatars {
+  display: flex;
+  align-items: center;
+  gap: get(col-padding);
+  flex-wrap: wrap;
+}
+
+button.joinBtn {
+  margin: 0;
+  min-width: 85px;
+}

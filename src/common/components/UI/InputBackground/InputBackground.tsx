@@ -1,26 +1,27 @@
-import React, { useState, InputHTMLAttributes } from 'react';
+import React, { useState } from 'react';
 import classes from './inputBackground.module.scss';
 import Input from '../Input/Input';
 import Modal from '../Modal/Modal';
 import { EditButton, ArrowButton } from '../../icons';
 import Button from '../Button/Button';
 import TextError from '../TextError/TextError';
-import { IMAGE_MIME_TYPES } from '../../../constants';
+import FileInput from '../FileInput/FileInput';
 
-interface Props extends InputHTMLAttributes<HTMLInputElement> {
+interface Props {
   name: string;
   error?: string;
-  submit: (name: string) => Promise<boolean>;
+  onSave: () => Promise<boolean>;
   discardChanges: () => void;
+  setValue: (value: string) => void;
   value: string;
 }
 
-function InputBackground({ name, error, submit, value, discardChanges, ...props }: Props): React.JSX.Element {
+function InputBackground({ name, error, onSave, value, setValue, discardChanges }: Props): React.JSX.Element {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [inputType, setInputType] = useState<'color' | 'file' | null>(null);
 
-  const onSubmit = async (): Promise<void> => {
-    const res = await submit(name);
+  const handleSave = async (): Promise<void> => {
+    const res = await onSave();
     if (res) {
       setInputType(null);
       setIsModalOpen(false);
@@ -49,12 +50,12 @@ function InputBackground({ name, error, submit, value, discardChanges, ...props 
           <>
             <ArrowButton className={classes.backButton} onClick={returnBack} />
             {inputType === 'color' ? (
-              <Input type={inputType} name={name} value={value} {...props} />
+              <Input type={inputType} name={name} value={value} onChange={(e): void => setValue(e.target.value)} />
             ) : (
-              <Input type="file" name={name} accept={IMAGE_MIME_TYPES} {...props} />
+              <FileInput setValue={setValue} name={name} />
             )}
             {error && <TextError>{error}</TextError>}
-            <Button onClick={onSubmit}>Update</Button>
+            <Button onClick={handleSave}>Update</Button>
           </>
         ) : (
           <div className={classes.backgroundOptions}>

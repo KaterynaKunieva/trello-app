@@ -1,38 +1,45 @@
-import { useState, useMemo, useCallback, ChangeEvent, FocusEvent } from 'react';
-import { InputValidationRules, FormElement, FormConfig, ValidationErrors } from './types';
-import { getByPath, getPartialObjByPath, setByPath, applyToAllValues } from '../../utils/objects';
-import { convertToBase64 } from '../../utils/base64';
+import { useState, useMemo, useCallback } from 'react';
+import { ValidationErrors } from './types';
+import { isEmptyValue } from '../../validation/rules';
+import { FormSchema, FormValidationResult } from '../../validation/types';
+import createValidator from '../../validation/engine';
 
-export function useFormData<T extends Record<string, unknown>>(
-  initialValues: T,
-  config: FormConfig<T>
+export function useFormData<TForm extends Record<string, unknown>>(
+  initialValues: TForm,
+  schema: FormSchema<TForm>
 ): {
-  values: T;
-  errors: ValidationErrors<T>;
-  isValidForm: boolean;
-  validateField: (name: string) => boolean;
-  validateForm: () => boolean;
-  onInputChange: (e: ChangeEvent<FormElement>) => Promise<void>;
-  onBlur: (e: FocusEvent<FormElement>) => void;
-  getPartialValue: (name: string) => T;
-  resetData: (newValues: T | ((prev: T) => T)) => void;
-  setFieldError: (name: string, err: string) => void;
-  cleanErrors: () => void;
+  values: TForm;
+  errors: ValidationErrors<TForm>;
+  validation: FormValidationResult<TForm>;
+  getTransformedValue: <Key extends keyof TForm>(name: Key, value: TForm[Key]) => TForm[Key];
+  getTransformedValues: () => TForm;
+  setFieldValue: <Key extends keyof TForm>(name: Key, value: TForm[Key]) => void;
+  resetData: (newValues: TForm | ((prev: TForm) => TForm)) => void;
+  markTouchedField: (name: keyof TForm) => void;
+  unmarkTouchedField: (name: keyof TForm) => void;
+  markAllTouched: () => void;
+  clearTouched: () => void;
 } {
-  const [values, setValues] = useState<T>(initialValues);
-  const [errors, setErrors] = useState<ValidationErrors<T>>({});
+  const [values, setValues] = useState<TForm>(initialValues);
+  const [touched, setTouched] = useState<Set<keyof TForm>>(new Set());
 
-  function isEmptyValue(value: unknown): boolean {
-    return (
-      value === undefined ||
-      value === null ||
-      (typeof value === 'object' && Object.keys(value).length === 0) ||
-      (typeof value === 'string' && value.trim() === '') ||
-      (Array.isArray(value) && value.length === 0)
-    );
-  }
+  const validator = useMemo(() => createValidator(schema), [schema]);
+  const validation = useMemo(() => validator.validateForm(values), [validator, values]);
+  const errors = useMemo(
+    () =>
+      (Object.keys(validation.results) as (keyof TForm)[]).reduce<Partial<Record<keyof TForm, string>>>((acc, key) => {
+        if (touched.has(key)) {
+          return {
+            ...acc,
+            [key]: validation.results[key]?.errors[0], // display first validation error
+          };
+        }
+        return acc;
+      }, {}),
+    [validation, touched]
+  );
 
-  const resetData = useCallback((newValues: T | ((prev: T) => T)) => {
+  const resetData = useCallback((newValues: TForm | ((prev: TForm) => TForm)) => {
     setValues((prev) => {
       if (typeof newValues === 'function') {
         return newValues(prev);
@@ -44,116 +51,51 @@ export function useFormData<T extends Record<string, unknown>>(
     });
   }, []);
 
-  const cleanErrors = (): void => {
-    setErrors({});
+  const getTransformedValues = (): TForm => validator.transformForm(values);
+
+  const getTransformedValue = <Key extends keyof TForm>(name: Key, value: TForm[Key]): TForm[Key] =>
+    validator.transformField(name, value);
+
+  const setFieldValue = <Key extends keyof TForm>(name: Key, value: TForm[Key]): void => {
+    setValues((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
-  const setFieldError = (name: string, err: string): void => {
-    setErrors((prev) => setByPath(prev, name, err));
+  const markTouchedField = (name: keyof TForm): void => {
+    const notEmptyDependents = validator.getDependents(name).filter((depName) => !isEmptyValue(values[depName]));
+    setTouched((prev) => new Set([...Array.from(prev), name, ...notEmptyDependents]));
   };
 
-  const getPartialValue = (name: string): T => getPartialObjByPath(values, name);
-
-  const isValidForm = useMemo((): boolean => {
-    let isValid = true;
-    applyToAllValues(errors, (path) => {
-      const error = getByPath(errors, path);
-      if (isValid && typeof error === 'string' && getByPath(errors, path).trim() !== '') {
-        isValid = false;
-      }
+  const unmarkTouchedField = (name: keyof TForm): void => {
+    setTouched((prev) => {
+      if (!prev.has(name)) return prev;
+      const next = new Set(prev);
+      next.delete(name);
+      return next;
     });
-    return isValid;
-  }, [errors]);
-
-  const validateField = (name: string): boolean => {
-    const { rules } = getByPath<{ rules: InputValidationRules }>(config, name);
-    const rawValue = getByPath(values, name);
-    const value = typeof rawValue === 'string' ? rawValue.trim() : rawValue;
-
-    if (!rules) {
-      return true;
-    }
-
-    let isValid = true;
-
-    if (rules.required && isEmptyValue(value)) {
-      setErrors((prev) => setByPath(prev, name, `${name} is required`));
-      isValid = false;
-    } else if (rules.pattern) {
-      let pattern: RegExp;
-      let message: string;
-      if (rules.pattern instanceof RegExp) {
-        pattern = rules.pattern;
-        message = `Invalid ${name}`;
-      } else {
-        pattern = rules.pattern.value;
-        message = rules.pattern.message;
-      }
-      if (!pattern.test(value)) {
-        setErrors((prev) => setByPath(prev, name, message));
-        isValid = false;
-      }
-    }
-
-    if (typeof rules?.min === 'number' && Number(value) < rules.min) {
-      isValid = false;
-      setErrors((prev) => setByPath(prev, name, `${name} must be at least ${rules.min}`));
-    }
-
-    if (typeof rules?.max === 'number' && Number(value) > rules.max) {
-      isValid = false;
-      setErrors((prev) => setByPath(prev, name, `${name} must be at most ${rules.max}`));
-    }
-
-    return isValid;
   };
 
-  const validateForm = (): boolean => {
-    let isValid = true;
-    applyToAllValues(values, (path) => {
-      if (isValid && !validateField(path)) {
-        isValid = false;
-      }
-    });
-    return isValid;
+  const markAllTouched = (): void => {
+    setTouched(new Set(Object.keys(values)));
   };
 
-  const onInputChange = async (e: ChangeEvent<FormElement>): Promise<void> => {
-    const { name, type } = e.target;
-
-    setFieldError(e.target.name, '');
-
-    if (type === 'file') {
-      const inputEl = e.target as HTMLInputElement;
-      const file = inputEl.files?.[0] || '';
-      if (!file) return;
-      try {
-        const base64String = await convertToBase64(file);
-        setValues((prev) => setByPath(prev, name, base64String));
-      } catch (err: unknown) {
-        setErrors((prev) => setByPath(prev, name, `Error loading image: ${err}`));
-      }
-    } else {
-      // update state
-      setValues((prev) => setByPath(prev, name, e.target.value));
-    }
-  };
-
-  const onBlur = (e: FocusEvent<FormElement>): void => {
-    validateField(e.target.name);
+  const clearTouched = (): void => {
+    setTouched(new Set());
   };
 
   return {
     values,
     errors,
-    isValidForm,
-    validateField,
-    validateForm,
-    onInputChange,
-    onBlur,
-    getPartialValue,
+    validation,
+    getTransformedValue,
+    getTransformedValues,
+    setFieldValue,
     resetData,
-    setFieldError,
-    cleanErrors,
+    markTouchedField,
+    unmarkTouchedField,
+    markAllTouched,
+    clearTouched,
   };
 }

@@ -1,0 +1,69 @@
+@use '../../../styles/variables' as *;
+
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  height: get(header-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: get(icon-padding);
+  padding: get(col-padding) get(board-gap);
+  background-color: get(secondary-color);
+  border-bottom: 1px solid get(board-col-bg);
+}
+
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: get(col-padding);
+  padding: get(btn-padding);
+  border-radius: get(btn-radius);
+  border: 1.5px solid get(primary-color);
+  color: get(primary-color);
+}
+
+.homeIcon {
+  width: 14px;
+  height: 14px;
+}
+
+.userActions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: get(icon-padding);
+  min-width: 0;
+}
+
+.userInfo {
+  display: flex;
+  align-items: center;
+  gap: get(col-padding);
+  min-width: 0;
+}
+
+.username {
+  font-size: get(font-size-card-title);
+  color: get(primary-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logoutButton {
+  margin: 0;
+  min-width: auto;
+  flex-shrink: 0;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
