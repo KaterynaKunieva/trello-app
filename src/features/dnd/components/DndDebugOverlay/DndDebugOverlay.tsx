@@ -1,6 +1,6 @@
 import React from 'react';
 import classes from './overlay.module.scss';
-import { DragElType } from '../../DragNDrop';
+import { DragElType } from '../../dnd.types';
 import { Id } from '../../../../common/interfaces/common';
 
 export interface DndConfig {

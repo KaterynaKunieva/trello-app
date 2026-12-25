@@ -5,8 +5,7 @@ import { GeneralApiError } from '../../../api/GeneralApiError';
 import authReducer from '../data/auth.slice';
 import { authService } from '../data/auth.service';
 import { setupAuthInterceptors } from '../data/auth.interceptors';
-import tokenStorage from '../utils/tokenStorage';
-import userStorage from '../utils/userStorage';
+import { tokenStorage, userStorage } from '../data/auth.storage';
 import { TokensDto } from '../types/auth.dto';
 
 jest.mock('nprogress', () => ({

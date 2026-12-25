@@ -12,7 +12,16 @@ interface Props extends InputHTMLAttributes<HTMLInputElement> {
   ref?: Ref<HTMLInputElement>;
 }
 
-function Input({ text = '', className, error, inputClassname, type, id, onBlur, ...props }: Props): React.JSX.Element {
+function Input({
+  text = '',
+  className,
+  error,
+  inputClassname,
+  type,
+  id,
+  onBlur,
+  ...props
+}: Readonly<Props>): React.JSX.Element {
   const isInputPasswordType = type === 'password';
   const [isPassword, setIsPassword] = useState(isInputPasswordType);
   const resultType = useMemo(() => {

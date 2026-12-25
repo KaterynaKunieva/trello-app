@@ -1,5 +1,5 @@
 import { useRef, useState, useCallback, useMemo } from 'react';
-import { Coordinates, DragItem, OnDropCallback, Orientation, UseDragReturn, ItemRecord } from './DragNDrop';
+import { Coordinates, DragItem, OnDropCallback, Orientation, UseDragReturn, ItemRecord } from './dnd.types';
 import { calculateDndState } from './utils/drag';
 import { Id } from '../../common/interfaces/common';
 

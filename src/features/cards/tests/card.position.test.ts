@@ -1,6 +1,6 @@
-import { getSameListCardUpdates, getCrossListCardUpdates, getDeleteCardUpdates } from '../data/cardPosition';
-import ICard from '../types/ICard';
-import IList from '../../lists/types/IList';
+import { getSameListCardUpdates, getCrossListCardUpdates, getDeleteCardUpdates } from '../data/card.position';
+import ICard from '../types/card.types';
+import IList from '../../lists/types/list.types';
 import { Id } from '../../../common/interfaces/common';
 
 const createMockCard = (id: Id, position: number, listId: Id = 1): ICard => ({

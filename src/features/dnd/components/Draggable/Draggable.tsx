@@ -1,6 +1,6 @@
 import React, { useState, PropsWithChildren, HTMLProps, useEffect, useRef } from 'react';
 import classes from './draggable.module.scss';
-import { Coordinates, DndEvent } from '../../DragNDrop';
+import { Coordinates, DndEvent } from '../../dnd.types';
 import { getMouseOffset } from '../../utils/drag';
 
 const emptyImage = new Image();

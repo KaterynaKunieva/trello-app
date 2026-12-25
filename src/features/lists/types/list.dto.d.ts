@@ -1,5 +1,5 @@
 import { ReorderAction } from '../../dnd/utils/reorder';
-import IList from './IList';
+import IList from './list.types';
 
 type CreateListDto = Partial<IList> & {
   title: string;

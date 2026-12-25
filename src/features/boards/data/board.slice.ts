@@ -1,16 +1,16 @@
 import { createSlice, createAsyncThunk, isPending, isFulfilled, PayloadAction, isRejected } from '@reduxjs/toolkit';
-import IBoard from '../types/IBoard';
+import IBoard from '../types/board.types';
 import { normalizePositions, PositionsDto } from '../../dnd/utils/reorder';
-import { boardService } from './boardService';
+import { boardService } from './board.service';
 import { Id, UpdateUsersDto } from '../../../common/interfaces/common';
 import { isValidAvatarUser } from '../../../common/utils/users';
-import { UpdateBoardDto } from '../types/BoardDtos';
-import { CreateListDto, UpdateListDto } from '../../lists/types/ListDtos';
-import IList from '../../lists/types/IList';
-import { listService } from '../../lists/data/listService';
-import { cardService } from '../../cards/data/cardService';
-import { CreateCardDto, UpdateCardDto, UpdateCardPositionDto } from '../../cards/types/CardDtos';
-import ICard from '../../cards/types/ICard';
+import { UpdateBoardDto } from '../types/board.dto';
+import { CreateListDto, UpdateListDto } from '../../lists/types/list.dto';
+import IList from '../../lists/types/list.types';
+import { listService } from '../../lists/data/list.service';
+import { cardService } from '../../cards/data/card.service';
+import { CreateCardDto, UpdateCardDto, UpdateCardPositionDto } from '../../cards/types/card.dto';
+import ICard from '../../cards/types/card.types';
 import { logoutThunk } from '../../auth/data/auth.slice';
 
 interface BoardState {

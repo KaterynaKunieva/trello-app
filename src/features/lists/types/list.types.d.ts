@@ -1,5 +1,5 @@
 import { Id } from '../../../common/interfaces/common';
-import ICard from '../../cards/types/ICard';
+import ICard from '../../cards/types/card.types';
 
 interface IList {
   id: Id;

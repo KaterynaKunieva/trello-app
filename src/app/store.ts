@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
-import boardSlice from '../features/boards/data/boardSlice';
-import boardsSlice from '../features/boards/data/boardsSlice';
+import boardSlice from '../features/boards/data/board.slice';
+import boardsSlice from '../features/boards/data/boards.slice';
 import authSlice from '../features/auth/data/auth.slice';
 
 export const store = configureStore({

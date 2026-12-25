@@ -4,9 +4,9 @@ import Input from '../../../../common/components/UI/Input/Input';
 import Button from '../../../../common/components/UI/Button/Button';
 import useSubmitForm from '../../../../common/hooks/useSubmitForm/useSubmitForm';
 import { useAppDispatch } from '../../../../app/hooks';
-import { createBoard } from '../../data/boardsSlice';
-import { DEFAULT_VALUES, FormBoardData, VALIDATION_RULES } from '../../data/boardValidation';
-import { CreateBoardDto } from '../../types/BoardDtos';
+import { createBoard } from '../../data/boards.slice';
+import { DEFAULT_VALUES, FormBoardData, VALIDATION_RULES } from '../../data/board.validation';
+import { CreateBoardDto } from '../../types/board.dto';
 import { extractErrorMessage } from '../../../../common/utils/errors';
 import FileInput from '../../../../common/components/UI/FileInput/FileInput';
 

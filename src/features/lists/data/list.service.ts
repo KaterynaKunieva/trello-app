@@ -1,7 +1,7 @@
 import { Id } from '../../../common/interfaces/common';
 import { PositionsDto } from '../../dnd/utils/reorder';
-import { CreateListDto, UpdateListDto } from '../types/ListDtos';
-import IList from '../types/IList';
+import { CreateListDto, UpdateListDto } from '../types/list.dto';
+import IList from '../types/list.types';
 import api from '../../../api/request';
 
 export const listService = {

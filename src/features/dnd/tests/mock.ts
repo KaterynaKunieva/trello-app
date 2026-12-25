@@ -1,5 +1,5 @@
 import { Id } from '../../../common/interfaces/common';
-import { ItemRecord, Rect } from '../DragNDrop';
+import { ItemRecord, Rect } from '../dnd.types';
 
 export const createRect = (x: number, y: number, width: number, height: number): Rect => ({
   left: x,

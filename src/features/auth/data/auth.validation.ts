@@ -38,7 +38,7 @@ export const PASSWORD_LEVELS: PasswordLevel[] = [
   },
 ];
 
-export const countPassedHints = (pwd: string): number => {
+const countPassedHints = (pwd: string): number => {
   const passedCount = PASSWORD_HINT_RULES.reduce((count, hint_rule) => {
     if (hint_rule.validate(pwd, undefined)) {
       return count + 1;

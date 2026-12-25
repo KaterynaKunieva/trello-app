@@ -21,7 +21,7 @@ function ConfirmationModal({
   cancelCallback,
   disabled = false,
   isLoading = false,
-}: Props): React.JSX.Element {
+}: Readonly<Props>): React.JSX.Element {
   const confirm = async (): Promise<void> => {
     try {
       await confirmCallback();

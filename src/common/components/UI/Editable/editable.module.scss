@@ -33,7 +33,7 @@
     }
   }
   &:not(.isEditable):hover {
-    box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.05);
+    box-shadow: inset 0 0 0 100vmax get(editable-hover-bg);
   }
 }
 

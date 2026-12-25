@@ -1,6 +1,6 @@
 import api from '../../../api/request';
-import { CreateBoardDto, UpdateBoardDto } from '../types/BoardDtos';
-import IBoard from '../types/IBoard';
+import { CreateBoardDto, UpdateBoardDto } from '../types/board.dto';
+import IBoard from '../types/board.types';
 import { Id } from '../../../common/interfaces/common';
 
 export const boardService = {

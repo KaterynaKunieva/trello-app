@@ -2,8 +2,8 @@ import React from 'react';
 import Input from '../../../../common/components/UI/Input/Input';
 import Button from '../../../../common/components/UI/Button/Button';
 import useSubmitForm from '../../../../common/hooks/useSubmitForm/useSubmitForm';
-import { CreateListDto } from '../../types/ListDtos';
-import { DEFAULT_VALUES, VALIDATION_RULES } from '../../data/listValidation';
+import { CreateListDto } from '../../types/list.dto';
+import { DEFAULT_VALUES, VALIDATION_RULES } from '../../data/list.validation';
 
 type Props = {
   onSubmit: (data: CreateListDto) => Promise<void>;

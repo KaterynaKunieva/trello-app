@@ -1,6 +1,6 @@
 import { TITLE_FIELD_CONFIG } from '../../../common/validation/rules';
 import { FormSchema } from '../../../common/validation/types';
-import ICard from '../types/ICard';
+import ICard from '../types/card.types';
 
 type CardFormValues = Pick<ICard, 'title' | 'description'> & {
   deadline: NonNullable<ICard['custom']>['deadline'];

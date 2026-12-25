@@ -1,10 +1,10 @@
 import React from 'react';
-import classes from './cardform.module.scss';
+import classes from './cardForm.module.scss';
 import Input from '../../../../common/components/UI/Input/Input';
 import Textarea from '../../../../common/components/UI/Textarea/Textarea';
 import Button from '../../../../common/components/UI/Button/Button';
 import useSubmitForm from '../../../../common/hooks/useSubmitForm/useSubmitForm';
-import { CardFormValues, DEFAULT_CREATE_VALUES, VALIDATION_RULES } from '../../data/cardValidation';
+import { CardFormValues, DEFAULT_CREATE_VALUES, VALIDATION_RULES } from '../../data/card.validation';
 
 type Props = {
   onSubmit: (data: CardFormValues) => Promise<void>;

@@ -1,14 +1,14 @@
 import React from 'react';
 import classes from './list.module.scss';
-import IList from '../../types/IList';
+import IList from '../../types/list.types';
 import Card from '../../../cards/components/Card/Card';
 import Button from '../../../../common/components/UI/Button/Button';
 import { DeleteButton } from '../../../../common/components/icons';
-import ICard from '../../../cards/types/ICard';
-import { UpdateListTitleForm } from '../../types/ListDtos';
+import ICard from '../../../cards/types/card.types';
+import { UpdateListTitleForm } from '../../types/list.dto';
 import Editable from '../../../../common/components/UI/Editable/Editable';
 import Draggable from '../../../dnd/components/Draggable/Draggable';
-import { Coordinates, UseDragReturn } from '../../../dnd/DragNDrop';
+import { Coordinates, UseDragReturn } from '../../../dnd/dnd.types';
 import Placeholder from '../../../../common/components/UI/Placeholder/Placeholder';
 import useInlineEditForm from '../../../../common/hooks/useInlineEditForm/useInlineEditForm';
 import useBoardContext from '../../../boards/hooks/useBoardContext';

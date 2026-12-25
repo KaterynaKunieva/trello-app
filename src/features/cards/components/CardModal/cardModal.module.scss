@@ -1,8 +1,8 @@
 @use '../../../../styles/variables' as *;
 
 .modal {
-  width: 760px;
-  max-width: calc(100% - 40px);
+  width: get(modal-card-width);
+  max-width: calc(100% - get(board-gap) * 2);
 }
 
 .content {
@@ -61,17 +61,17 @@
   margin: 0;
 
   a {
-    color: #0052cc;
+    color: get(link-color);
     text-decoration: underline;
 
     &:hover {
-      color: #0747a6;
+      color: get(link-hover-color);
     }
   }
 
   code {
-    background-color: rgba(9, 30, 66, 0.08);
-    border-radius: 3px;
+    background-color: get(code-bg);
+    border-radius: get(btn-radius);
     padding: 2px 4px;
     font-size: 85%;
     font-family: monospace;

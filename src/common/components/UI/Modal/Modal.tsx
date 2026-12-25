@@ -17,7 +17,7 @@ function Modal({
   children,
   shadow = true,
   position = 'center',
-}: PropsWithChildren<Props>): React.JSX.Element | null {
+}: Readonly<PropsWithChildren<Props>>): React.JSX.Element | null {
   useEffect(() => {
     if (!isOpen) return undefined;
 

@@ -1,5 +1,5 @@
 import { Id } from '../../../common/interfaces/common';
-import { CreateCardDto, UpdateCardDto, UpdateCardPositionDto, UpdateUsersDto } from '../types/CardDtos';
+import { CreateCardDto, UpdateCardDto, UpdateCardPositionDto, UpdateUsersDto } from '../types/card.dto';
 import api from '../../../api/request';
 
 export const cardService = {

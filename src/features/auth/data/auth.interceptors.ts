@@ -2,7 +2,7 @@ import api from '../../../api/request';
 import { GeneralApiError } from '../../../api/GeneralApiError';
 import type { AppDispatch } from '../../../app/store';
 import { TokensDto } from '../types/auth.dto';
-import tokenStorage from '../utils/tokenStorage';
+import { tokenStorage } from './auth.storage';
 import { authService } from './auth.service';
 import { logoutThunk, tokensRefreshed } from './auth.slice';
 
@@ -45,6 +45,7 @@ export function setupAuthInterceptors(dispatch: AppDispatch): () => void {
     }
 
     try {
+      // start refreshing only if it not started yet
       refreshPromise ??= refreshTokens().finally(() => {
         refreshPromise = null;
       });
@@ -53,7 +54,7 @@ export function setupAuthInterceptors(dispatch: AppDispatch): () => void {
       throw err;
     }
 
-    return api.request({ ...err.config, isRetry: true });
+    return api.request({ ...err.config, isRetry: true }); // request again with isRetry marker
   });
 
   return (): void => {
