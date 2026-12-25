@@ -18,7 +18,7 @@ function Textarea({
   id,
   rows = 3,
   ...props
-}: Props): React.JSX.Element {
+}: Readonly<Props>): React.JSX.Element {
   const fieldId = id ?? props.name;
 
   return (

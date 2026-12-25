@@ -16,7 +16,7 @@ interface Props {
   value: string;
 }
 
-function InputBackground({ name, error, onSave, value, setValue, discardChanges }: Props): React.JSX.Element {
+function InputBackground({ name, error, onSave, value, setValue, discardChanges }: Readonly<Props>): React.JSX.Element {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [inputType, setInputType] = useState<'color' | 'file' | null>(null);
 

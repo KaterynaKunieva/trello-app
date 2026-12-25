@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import IList from '../../../lists/types/IList';
-import ICard from '../../../cards/types/ICard';
+import IList from '../../../lists/types/list.types';
+import ICard from '../../../cards/types/card.types';
 import useDrag from '../../../dnd/useDrag';
-import { DRAG_EL_TYPE, DRAG_ORIENTATION } from '../../../dnd/DragNDrop';
+import { DRAG_EL_TYPE, DRAG_ORIENTATION } from '../../../dnd/dnd.constants';
 import Placeholder from '../../../../common/components/UI/Placeholder/Placeholder';
 import List from '../../../lists/components/List/List';
 import DndDebugOverlay, { DndConfig } from '../../../dnd/components/DndDebugOverlay/DndDebugOverlay';

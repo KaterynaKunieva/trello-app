@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAppSelector } from '../../../../app/hooks';
-import { getRedirectTarget } from '../../utils/getRedirectTarget';
+import { getRedirectTarget } from '../../data/auth.redirect';
 
 function GuestRoute(): React.JSX.Element {
   const location = useLocation();

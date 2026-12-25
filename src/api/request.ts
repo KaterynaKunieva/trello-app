@@ -1,11 +1,11 @@
 import axios from 'axios';
-import { API_CONFIG } from './config';
+import { API_URL } from '../config/env';
 import { GeneralApiError } from './GeneralApiError';
 import { processErrorMessage } from '../common/utils/errors';
 import { loader } from '../common/utils/loader';
 
 const instance = axios.create({
-  baseURL: API_CONFIG.baseURL,
+  baseURL: API_URL,
   headers: {
     'Content-Type': 'application/json',
   },

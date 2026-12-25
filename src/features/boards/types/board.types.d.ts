@@ -1,5 +1,5 @@
 import { AvatarUser, Id } from '../../../common/interfaces/common';
-import IList from '../../lists/types/IList';
+import IList from '../../lists/types/list.types';
 
 interface IBoard {
   id: Id;

@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import useDrag from '../useDrag';
-import { DRAG_ORIENTATION, DragItem, Rect } from '../DragNDrop';
+import { DRAG_ORIENTATION } from '../dnd.constants';
+import { DragItem, Rect } from '../dnd.types';
 import { createRect } from './mock';
 
 function toDomRect(rect: Rect): DOMRect {

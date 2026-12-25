@@ -7,7 +7,7 @@ import {
   CalculateDndStateParams,
   DndStateResult,
   ItemRecord,
-} from '../DragNDrop';
+} from '../dnd.types';
 
 export function getMouseOffset(e: DndEvent): Coordinates {
   const objRect = e.currentTarget.getBoundingClientRect();

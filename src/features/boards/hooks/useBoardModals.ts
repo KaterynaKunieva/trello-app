@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Id } from '../../../common/interfaces/common';
-import { CreateListDto } from '../../lists/types/ListDtos';
-import { CreateCardInput } from '../../cards/types/CardDtos';
+import { CreateListDto } from '../../lists/types/list.dto';
+import { CreateCardInput } from '../../cards/types/card.dto';
 import useBoardContext from './useBoardContext';
-import { CardFormValues } from '../../cards/data/cardValidation';
+import { CardFormValues } from '../../cards/data/card.validation';
 
 export type ModalsState = {
   openCreateListModal: () => void;

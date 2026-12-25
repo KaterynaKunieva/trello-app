@@ -104,6 +104,6 @@ select:focus {
   outline: none;
 }
 input:is(:-webkit-autofill, :autofill) {
-  -webkit-background-clip: transparent;
+  -webkit-background-clip: text;
   -webkit-text-fill-color: #000;
 }

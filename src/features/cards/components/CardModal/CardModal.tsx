@@ -5,16 +5,16 @@ import Modal from '../../../../common/components/UI/Modal/Modal';
 import Editable from '../../../../common/components/UI/Editable/Editable';
 import Input from '../../../../common/components/UI/Input/Input';
 import { useAppSelector } from '../../../../app/hooks';
-import { selectCardById, selectLists } from '../../../boards/data/boardSlice';
+import { selectCardById, selectLists } from '../../../boards/data/board.slice';
 import useBoardContext from '../../../boards/hooks/useBoardContext';
 import useInlineEditForm from '../../../../common/hooks/useInlineEditForm/useInlineEditForm';
-import { VALIDATION_RULES, CardFormValues } from '../../data/cardValidation';
+import { VALIDATION_RULES, CardFormValues } from '../../data/card.validation';
 import { parseMarkdown } from '../../../../common/utils/markdown';
 import { dateTimeApiIntoInputValue } from '../../../../common/utils/datetime';
 import { buildToggleUserDto, resolveUsersByIds } from '../../../../common/utils/users';
 import MembersList from '../../../../common/components/UI/MembersList/MembersList';
 import classes from './cardModal.module.scss';
-import { UpdateCardDto } from '../../types/CardDtos';
+import { UpdateCardDto } from '../../types/card.dto';
 
 function CardModal(): React.JSX.Element | null {
   const { board_id: boardId = '', card_id: cardId } = useParams<{ board_id: string; card_id: string }>();

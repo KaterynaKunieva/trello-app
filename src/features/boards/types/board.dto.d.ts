@@ -1,5 +1,5 @@
 import { Id } from '../../../common/interfaces/common';
-import IBoard from './IBoard';
+import IBoard from './board.types';
 
 type CreateBoardDto = Omit<IBoard, 'id' | 'lists' | 'created_at' | 'users'>;
 

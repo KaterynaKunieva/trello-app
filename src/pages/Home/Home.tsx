@@ -8,7 +8,7 @@ import CreateBoard from '../../features/boards/components/CreateBoard/CreateBoar
 import Loader from '../../common/components/UI/Loader/Loader';
 import { getCssBackground } from '../../common/utils/base64';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { fetchBoards } from '../../features/boards/data/boardsSlice';
+import { fetchBoards } from '../../features/boards/data/boards.slice';
 
 function Home(): React.JSX.Element {
   const { boards, error } = useAppSelector((state) => state.boards);

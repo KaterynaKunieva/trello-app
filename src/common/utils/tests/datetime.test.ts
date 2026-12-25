@@ -1,4 +1,4 @@
-import { dateTimeApiIntoInputValue, dateTimeIntoInputValue, inputValueIntoDateTimeApi } from '../datetime';
+import { dateTimeApiIntoInputValue, inputValueIntoDateTimeApi } from '../datetime';
 
 describe('datetime helpers', () => {
   describe('inputValueIntoDateTimeApi', () => {
@@ -24,12 +24,6 @@ describe('datetime helpers', () => {
       expect(dateTimeApiIntoInputValue('   ')).toBe('');
       expect(dateTimeApiIntoInputValue(null)).toBe('');
       expect(dateTimeApiIntoInputValue(undefined)).toBe('');
-    });
-  });
-
-  describe('dateTimeIntoInputValue', () => {
-    it('formats Date object into YYYY-MM-DDThh:mm', () => {
-      expect(dateTimeIntoInputValue(new Date(2026, 11, 3, 9, 5))).toBe('2026-12-03T09:05');
     });
   });
 });

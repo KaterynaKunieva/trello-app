@@ -1,4 +1,4 @@
-import { getRedirectTarget } from '../utils/getRedirectTarget';
+import { getRedirectTarget } from '../data/auth.redirect';
 
 describe('getRedirectTarget', () => {
   it.each([

@@ -11,7 +11,7 @@ function Button({
   className = '',
   variant = 'primary',
   ...props
-}: PropsWithChildren<Props>): React.JSX.Element {
+}: Readonly<PropsWithChildren<Props>>): React.JSX.Element {
   return (
     <button className={`${classes.button} ${classes[variant]} ${className}`} {...props}>
       {children}

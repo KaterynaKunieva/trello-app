@@ -1,14 +1,12 @@
-import { createSlice, createAsyncThunk, PayloadAction, isPending, isFulfilled, isRejected } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { CredentialsDto, TokensDto, UserDto } from '../types/auth.dto';
 import { authService } from './auth.service';
-import tokenStorage from '../utils/tokenStorage';
-import userStorage from '../utils/userStorage';
+import { tokenStorage, userStorage } from './auth.storage';
 import { extractErrorMessage } from '../../../common/utils/errors';
 
 interface AuthState {
   tokens: TokensDto | null;
   user: UserDto | null;
-  isLoading: boolean;
 }
 
 const initialTokens = tokenStorage.get();
@@ -16,7 +14,6 @@ const initialTokens = tokenStorage.get();
 const initialState: AuthState = {
   tokens: initialTokens,
   user: initialTokens ? userStorage.get() : null,
-  isLoading: false,
 };
 
 export const login = createAsyncThunk(
@@ -59,11 +56,6 @@ export const logoutThunk = createAsyncThunk('auth/logout', () => {
   userStorage.clear();
 });
 
-const isAuthAction = (action: PayloadAction): boolean => action.type.startsWith('auth/');
-const isAuthPending = (action: PayloadAction): boolean => isAuthAction(action) && isPending(action);
-const isAuthSettled = (action: PayloadAction): boolean =>
-  isAuthAction(action) && (isFulfilled(action) || isRejected(action));
-
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -81,12 +73,6 @@ const authSlice = createSlice({
       .addCase(logoutThunk.fulfilled, (state) => {
         state.tokens = null;
         state.user = null;
-      })
-      .addMatcher(isAuthPending, (state) => {
-        state.isLoading = true;
-      })
-      .addMatcher(isAuthSettled, (state) => {
-        state.isLoading = false;
       });
   },
 });

@@ -1,4 +1,4 @@
-import { DndEvent } from '../DragNDrop';
+import { DndEvent } from '../dnd.types';
 import { calculateDndState, getMouseOffset } from '../utils/drag';
 import { createItemRecord, createRect } from './mock';
 

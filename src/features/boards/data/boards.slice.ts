@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice, isFulfilled, isPending, isRejected, PayloadAction } from '@reduxjs/toolkit';
-import IBoard from '../types/IBoard';
-import { boardService } from './boardService';
-import { CreateBoardDto } from '../types/BoardDtos';
+import IBoard from '../types/board.types';
+import { boardService } from './board.service';
+import { CreateBoardDto } from '../types/board.dto';
 import { logoutThunk } from '../../auth/data/auth.slice';
 
 interface BoardsState {
@@ -32,7 +32,7 @@ const isBoardsSettled = (action: PayloadAction): boolean =>
   isBoardsAction(action) && (isFulfilled(action) || isRejected(action));
 
 const boardsSlice = createSlice({
-  name: 'boardsSlice',
+  name: 'boards',
   initialState,
   reducers: {},
   extraReducers: (builder) => {

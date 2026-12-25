@@ -1,6 +1,6 @@
 import { TITLE_FIELD_CONFIG } from '../../../common/validation/rules';
 import { FormSchema } from '../../../common/validation/types';
-import { CreateListDto } from '../types/ListDtos';
+import { CreateListDto } from '../types/list.dto';
 
 const DEFAULT_VALUES: CreateListDto = {
   title: '',

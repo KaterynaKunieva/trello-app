@@ -1,7 +1,7 @@
 import { Id } from '../../../common/interfaces/common';
-import ICard from '../types/ICard';
-import IList from '../../lists/types/IList';
-import { ReorderCardAction, UpdateCardPositionDto } from '../types/CardDtos';
+import ICard from '../types/card.types';
+import IList from '../../lists/types/list.types';
+import { ReorderCardAction, UpdateCardPositionDto } from '../types/card.dto';
 import { calculateNewPositions } from '../../dnd/utils/reorder';
 
 export interface SameListCardUpdates {

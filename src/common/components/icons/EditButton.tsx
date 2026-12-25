@@ -1,8 +1,8 @@
-import React, { PropsWithChildren, ButtonHTMLAttributes } from 'react';
+import React, { ButtonHTMLAttributes } from 'react';
 import IconButton from './IconButton';
 import editIcon from '../../../assets/edit.svg';
 
-function EditButton({ ...props }: PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement>>): React.JSX.Element {
+function EditButton({ ...props }: Readonly<ButtonHTMLAttributes<HTMLButtonElement>>): React.JSX.Element {
   return (
     <IconButton {...props}>
       <img alt="Edit" src={editIcon} />

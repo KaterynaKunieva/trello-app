@@ -37,7 +37,7 @@ function Editable({
   className,
   children,
   ...props
-}: PropsWithChildren<Props>): React.JSX.Element {
+}: Readonly<PropsWithChildren<Props>>): React.JSX.Element {
   const [isEditable, setIsEditable] = useState(false);
   const [isMultiLine, setIsMultiLine] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);

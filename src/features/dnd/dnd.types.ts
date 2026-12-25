@@ -1,5 +1,6 @@
 import { DragEvent } from 'react';
 import { Id } from '../../common/interfaces/common';
+import { DRAG_EL_TYPE, DRAG_ORIENTATION } from './dnd.constants';
 
 export type DndEvent = DragEvent<HTMLDivElement>;
 
@@ -17,17 +18,7 @@ export type Rect = {
   height: number;
 };
 
-export const DRAG_EL_TYPE = {
-  LIST: 'list',
-  CARD: 'card',
-} as const;
-
 export type DragElType = (typeof DRAG_EL_TYPE)[keyof typeof DRAG_EL_TYPE] | null;
-
-export const DRAG_ORIENTATION = {
-  VERTICAL: 'vertical',
-  HORIZONTAL: 'horizontal',
-} as const;
 
 export type Orientation = (typeof DRAG_ORIENTATION)[keyof typeof DRAG_ORIENTATION];
 
@@ -43,11 +34,6 @@ export type ItemRecord<T extends DragItem = DragItem> = {
 };
 
 export type OnDropCallback<T> = (item: T, targetPosition: number, targetContainerId: Id | null) => Promise<void> | void;
-
-export interface RegisterItemOptions {
-  position: number;
-  containerId?: Id;
-}
 
 export interface UseDragReturn<T extends DragItem, C extends DragItem = T> {
   registerItem: (node: HTMLDivElement | null, item: T, containerId?: Id | null) => void;

@@ -1,11 +1,11 @@
 import React, { MouseEvent, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import classes from './card.module.scss';
-import ICard from '../../types/ICard';
+import ICard from '../../types/card.types';
 import { DeleteButton } from '../../../../common/components/icons';
 import Editable from '../../../../common/components/UI/Editable/Editable';
 import useInlineEditForm from '../../../../common/hooks/useInlineEditForm/useInlineEditForm';
-import { CardTitleForm } from '../../data/cardValidation';
+import { CardTitleForm } from '../../data/card.validation';
 import useBoardContext from '../../../boards/hooks/useBoardContext';
 import useModalsContext from '../../../boards/hooks/useModalsContext';
 import { TITLE_SCHEMA } from '../../../../common/validation/rules';

@@ -1,20 +1,20 @@
 import { useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { UpdateBoardDto } from '../types/BoardDtos';
-import IBoard from '../types/IBoard';
+import { UpdateBoardDto } from '../types/board.dto';
+import IBoard from '../types/board.types';
 import { calculateNewPositions } from '../../dnd/utils/reorder';
-import IList from '../../lists/types/IList';
-import { CreateListDto, ReorderListAction, UpdateListDto } from '../../lists/types/ListDtos';
-import ICard from '../../cards/types/ICard';
+import IList from '../../lists/types/list.types';
+import { CreateListDto, ReorderListAction, UpdateListDto } from '../../lists/types/list.dto';
+import ICard from '../../cards/types/card.types';
 import { Id, IUser, UpdateUsersDto } from '../../../common/interfaces/common';
 import { toggleUserInList } from '../../../common/utils/users';
-import { CreateCardInput, UpdateCardDto } from '../../cards/types/CardDtos';
-import { getCrossListCardUpdates, getDeleteCardUpdates, getSameListCardUpdates } from '../../cards/data/cardPosition';
+import { CreateCardInput, UpdateCardDto } from '../../cards/types/card.dto';
+import { getCrossListCardUpdates, getDeleteCardUpdates, getSameListCardUpdates } from '../../cards/data/card.position';
 import { inputValueIntoDateTimeApi } from '../../../common/utils/datetime';
 import { extractErrorMessage } from '../../../common/utils/errors';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
-import * as boardActions from '../data/boardSlice';
+import * as boardActions from '../data/board.slice';
 
 export type UseBoardReturn = {
   board: IBoard | null;

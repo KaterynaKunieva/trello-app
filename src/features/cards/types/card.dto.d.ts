@@ -1,6 +1,6 @@
 import { ReorderAction } from '../../dnd/utils/reorder';
 import { Id, UpdateUsersDto } from '../../../common/interfaces/common';
-import ICard from './ICard';
+import ICard from './card.types';
 
 type CreateCardInput = Partial<ICard> & {
   title: string;

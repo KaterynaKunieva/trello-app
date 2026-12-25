@@ -5,7 +5,7 @@ import InputBackground from '../../../../common/components/UI/InputBackground/In
 import MembersList from '../../../../common/components/UI/MembersList/MembersList';
 import { AvatarUser, IUser } from '../../../../common/interfaces/common';
 import useInlineEditForm from '../../../../common/hooks/useInlineEditForm/useInlineEditForm';
-import { FormBoardData } from '../../data/boardValidation';
+import { FormBoardData } from '../../data/board.validation';
 import classes from './boardHeader.module.scss';
 
 interface Props {

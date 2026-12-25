@@ -1,8 +1,8 @@
-import React, { PropsWithChildren, ButtonHTMLAttributes } from 'react';
+import React, { ButtonHTMLAttributes } from 'react';
 import IconButton from './IconButton';
 import arrowIcon from '../../../assets/arrow_left.svg';
 
-function ArrowButton({ ...props }: PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement>>): React.JSX.Element {
+function ArrowButton({ ...props }: Readonly<ButtonHTMLAttributes<HTMLButtonElement>>): React.JSX.Element {
   return (
     <IconButton {...props}>
       <img alt="Go To" src={arrowIcon} />
