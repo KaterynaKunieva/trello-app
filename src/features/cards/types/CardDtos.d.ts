@@ -11,7 +11,7 @@ type CreateCardDto = CreateCardInput & {
   position: number;
 };
 
-type UpdateCardDto = Partial<ICard> & { id: Id; list_id: Id }; // todo: check if list_id is neccessary
+type UpdateCardDto = Partial<ICard> & { id: Id; list_id: Id };
 
 type ReorderCardAction = ReorderAction<ICard>;
 

@@ -61,7 +61,7 @@ export function equalsTo<TForm>(key: keyof TForm & string, options?: RuleOptions
 
 export const TITLE_FIELD_CONFIG: FieldConfig<string> = {
   transform: (value) => value.trim(),
-  rules: [required(), pattern(/^[A-Za-zА-Яа-яІіЇїЄєҐґ\d_.:&"/\s-]+$/)],
+  rules: [required(), pattern(/^[A-Za-zА-Яа-яІіЇїЄєҐґ\d_.:&"/\s-]+$/), maxLength(100)],
 };
 
 export const TITLE_SCHEMA: FormSchema<{ title: string }> = {
