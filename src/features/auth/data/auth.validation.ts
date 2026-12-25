@@ -1,4 +1,4 @@
-import { equalsTo, minLength, pattern, required } from '../../../common/validation/rules';
+import { equalsTo, maxLength, minLength, pattern, required } from '../../../common/validation/rules';
 import { FieldConfig, FormSchema, ValidationRule } from '../../../common/validation/types';
 import { CredentialsDto } from '../types/auth.dto';
 
@@ -59,7 +59,7 @@ export const getPasswordLevel = (pwd: string): number => {
 
 const EMAIL_CONFIG: FieldConfig<string> = {
   transform: (value) => value.trim(),
-  rules: [required(), pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { message: 'Invalid email' })],
+  rules: [required(), maxLength(254), pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { message: 'Invalid email 2' })],
 };
 
 const REGISTER_VALIDATION_RULES: FormSchema<RegisterForm> = {

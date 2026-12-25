@@ -6,13 +6,7 @@ import tokenStorage from '../utils/tokenStorage';
 import { authService } from './auth.service';
 import { logoutThunk, tokensRefreshed } from './auth.slice';
 
-/**
- * Registers auth request/response interceptors on the shared API client.
- * Must be called after `src/api/request.ts` registers its base interceptors so that
- * `401` responses arrive normalized as `GeneralApiError` and retried requests return unwrapped data.
- */
 export function setupAuthInterceptors(dispatch: AppDispatch): () => void {
-  // Shared in-flight refresh promise across concurrent 401s (closure-scoped per setup call)
   let refreshPromise: Promise<TokensDto> | null = null;
 
   const refreshTokens = async (): Promise<TokensDto> => {
