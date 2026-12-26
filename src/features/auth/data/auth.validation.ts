@@ -59,7 +59,7 @@ export const getPasswordLevel = (pwd: string): number => {
 
 const EMAIL_CONFIG: FieldConfig<string> = {
   transform: (value) => value.trim(),
-  rules: [required(), maxLength(254), pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { message: 'Invalid email 2' })],
+  rules: [required(), maxLength(254), pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { message: 'Invalid email' })],
 };
 
 const REGISTER_VALIDATION_RULES: FormSchema<RegisterForm> = {
@@ -68,7 +68,10 @@ const REGISTER_VALIDATION_RULES: FormSchema<RegisterForm> = {
     rules: [
       required(),
       pattern(/^\S+$/, { message: 'Spaces are not allowed in password' }),
-      minLength(MIN_PASSWORD_LENGTH, { message: `at least ${MIN_PASSWORD_LENGTH} symbols`, severity: 'error' }),
+      minLength(MIN_PASSWORD_LENGTH, {
+        message: `Password must be at least ${MIN_PASSWORD_LENGTH} symbols`,
+        severity: 'error',
+      }),
       {
         id: 'password_complexity',
         message: `Password must be at least ${PASSWORD_LEVELS[REQUIRED_PASSED_HINTS_AMOUNT - 1].label}`,
