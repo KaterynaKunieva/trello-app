@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/trello-app/static/css/main.3c9e84d4.css",
-    "main.js": "/trello-app/static/js/main.f398bd00.js",
+    "main.js": "/trello-app/static/js/main.e1fc6c0a.js",
     "static/media/password_hide.svg": "/trello-app/static/media/password_hide.6791fbb4b1ff28329acbe5af6a3c69f1.svg",
     "static/media/edit.svg": "/trello-app/static/media/edit.8857318dcde624f36f10d601d6dcea77.svg",
     "static/media/delete.svg": "/trello-app/static/media/delete.fccf53961ec0c0e5d07fa4e546281928.svg",
@@ -10,10 +10,10 @@
     "index.html": "/trello-app/index.html",
     "static/media/close.svg": "/trello-app/static/media/close.7545e11c1b8fa82a8325be2f3a950682.svg",
     "main.3c9e84d4.css.map": "/trello-app/static/css/main.3c9e84d4.css.map",
-    "main.f398bd00.js.map": "/trello-app/static/js/main.f398bd00.js.map"
+    "main.e1fc6c0a.js.map": "/trello-app/static/js/main.e1fc6c0a.js.map"
   },
   "entrypoints": [
     "static/css/main.3c9e84d4.css",
-    "static/js/main.f398bd00.js"
+    "static/js/main.e1fc6c0a.js"
   ]
 }
