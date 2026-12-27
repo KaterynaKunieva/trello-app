@@ -29,7 +29,7 @@ export function buildToggleUserDto(userId: Id, isMember: boolean): UpdateUsersDt
   return isMember ? { add: [], remove: [numericId] } : { add: [numericId], remove: [] };
 }
 
-export function getUserInitials(name?: string | null): string {
+function getUserInitials(name?: string | null): string {
   const trimmed = name?.trim();
   if (!trimmed) {
     return '?';

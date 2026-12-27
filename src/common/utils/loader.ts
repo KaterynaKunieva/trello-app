@@ -3,7 +3,7 @@ import 'nprogress/nprogress.css';
 
 NProgress.configure({ speed: 400, showSpinner: false });
 
-export const HIDE_DELAY_MS = 60;
+const HIDE_DELAY_MS = 60;
 
 let activeRequests = 0;
 let hideTimer: ReturnType<typeof setTimeout> | null = null;

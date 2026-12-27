@@ -6,7 +6,7 @@ import { tokenStorage } from './auth.storage';
 import { authService } from './auth.service';
 import { logoutThunk, tokensRefreshed } from './auth.slice';
 
-export function setupAuthInterceptors(dispatch: AppDispatch): () => void {
+export function setupAuthInterceptors(dispatch: AppDispatch): void {
   let refreshPromise: Promise<TokensDto> | null = null;
 
   const refreshTokens = async (): Promise<TokensDto> => {
@@ -27,7 +27,7 @@ export function setupAuthInterceptors(dispatch: AppDispatch): () => void {
     }
   };
 
-  const requestInterceptorId = api.interceptors.request.use((request) => {
+  api.interceptors.request.use((request) => {
     const authToken = tokenStorage.get()?.token;
     if (authToken && !request.skipAuthRefresh) {
       request.headers.set('Authorization', `Bearer ${authToken}`);
@@ -35,7 +35,7 @@ export function setupAuthInterceptors(dispatch: AppDispatch): () => void {
     return request;
   });
 
-  const responseInterceptorId = api.interceptors.response.use(undefined, async (err: unknown): Promise<unknown> => {
+  api.interceptors.response.use(undefined, async (err: unknown): Promise<unknown> => {
     if (!(err instanceof GeneralApiError) || err.status !== 401 || !err.config) {
       throw err;
     }
@@ -56,9 +56,4 @@ export function setupAuthInterceptors(dispatch: AppDispatch): () => void {
 
     return api.request({ ...err.config, isRetry: true }); // request again with isRetry marker
   });
-
-  return (): void => {
-    api.interceptors.request.eject(requestInterceptorId);
-    api.interceptors.response.eject(responseInterceptorId);
-  };
 }
