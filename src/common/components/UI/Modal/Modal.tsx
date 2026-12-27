@@ -7,7 +7,7 @@ interface Props {
   close: () => void;
   className?: string;
   shadow?: boolean;
-  position?: 'center' | 'right' | 'left';
+  position?: 'center' | 'right';
 }
 
 function Modal({
@@ -23,6 +23,7 @@ function Modal({
 
     const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape' && !e.defaultPrevented) {
+        e.preventDefault();
         close();
       }
     };
@@ -33,18 +34,13 @@ function Modal({
     };
   }, [isOpen, close]);
 
-  const handleClose = (e: React.MouseEvent): void => {
-    e.preventDefault();
-    close();
-  };
-
   return isOpen ? (
     <>
-      <div className={`${classes.modal} ${className || ''} ${classes.noShadow} ${classes[position]}`}>
-        <CloseButton onMouseDown={handleClose} onClick={close} className={classes.closeButton} />
+      <div className={`${classes.modal} ${className || ''} ${!shadow ? classes.noShadow : ''} ${classes[position]}`}>
+        <CloseButton onMouseDown={(e): void => e.preventDefault()} onClick={close} className={classes.closeButton} />
         <div className={classes.scrollableContent}>{children}</div>
       </div>
-      {shadow && <div className={classes.modalBg} onMouseDown={handleClose} onClick={close} />}
+      {shadow && <div className={classes.modalBg} onClick={close} />}
     </>
   ) : null;
 }

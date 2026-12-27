@@ -59,13 +59,13 @@ export function useDrag<T extends DragItem, C extends DragItem = T>(
     const inSameContainer = oldContainerId === currentTargetContainerId;
     let newPosition = targetPlaceholder;
 
+    if (inSameContainer && newPosition > oldPosition) {
+      newPosition -= 1; // minus current element
+    }
+
     if (inSameContainer && oldPosition === newPosition) {
       isDroppingRef.current = false;
       return;
-    }
-
-    if (inSameContainer && newPosition > oldPosition) {
-      newPosition -= 1;
     }
 
     try {

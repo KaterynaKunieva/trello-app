@@ -121,7 +121,8 @@ function getOutOfContainersState(
   if (orientation === 'horizontal') {
     const maxContainerRight = Math.max(...containers.map((c) => c.rect.right));
     const calculatedIndex = draggedRect.left > maxContainerRight ? containers.length : 0;
-    const isInitialPosition = draggingItem.item.position === calculatedIndex;
+    const isInitialPosition =
+      draggingItem.item.position === calculatedIndex || draggingItem.item.position + 1 === calculatedIndex; // current and next after current
 
     return {
       activeContainerId: null,

@@ -22,7 +22,6 @@ interface Props {
   registerList: (node: HTMLDivElement | null) => void;
   registerDragging: (node: HTMLDivElement | null) => void;
   onDragCb: (coord: Coordinates) => void;
-  isDraggingOver?: boolean;
   cardUseDrag: UseDragReturn<ICard, IList>;
 }
 
@@ -33,7 +32,6 @@ function List({
   registerList,
   registerDragging,
   onDragCb,
-  isDraggingOver = false,
   cardUseDrag,
 }: Readonly<Props>): React.JSX.Element {
   const isCardDraggingOver = cardUseDrag.isDragging && cardUseDrag.targetContainerId === list.id;
@@ -69,7 +67,6 @@ function List({
                 cardUseDrag.registerItem(node, card, list.id);
               }
             }}
-            className={cardUseDrag.draggingOverIds.has(card.id) ? classes.isDraggingOver : ''}
             transferPayload={{ type: 'CARD', id: card.id, listId: list.id }}
             onDragCb={cardUseDrag.onDragItem}
             registerDragging={(node: HTMLDivElement | null): void => cardUseDrag.registerDraggingItem(node, card)}
@@ -77,7 +74,7 @@ function List({
             {cardJSX}
           </Draggable>
         ) : (
-          <div className={cardUseDrag.draggingOverIds.has(card.id) ? classes.isDraggingOver : ''}>{cardJSX}</div>
+          <div>{cardJSX}</div>
         )}
 
         {isCardDraggingOver && isLastItem && isLastPlaceholder && (
@@ -129,7 +126,7 @@ function List({
         <Draggable
           ref={registerList}
           containerClassname={classes.draggableContainer}
-          className={`${classes.list} ${isDraggingOver ? classes.isDraggingOver : ''}`}
+          className={classes.list}
           transferPayload={{ type: 'LIST', id: list.id }}
           onDragCb={onDragCb}
           registerDragging={registerDragging}
@@ -137,7 +134,7 @@ function List({
           {listJSX}
         </Draggable>
       ) : (
-        <div ref={registerList} className={`${classes.list} ${isDraggingOver ? classes.isDraggingOver : ''}`}>
+        <div ref={registerList} className={classes.list}>
           {listJSX}
         </div>
       )}

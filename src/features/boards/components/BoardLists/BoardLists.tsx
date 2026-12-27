@@ -42,7 +42,6 @@ function BoardLists(): React.JSX.Element {
           }}
           registerDragging={(node: HTMLDivElement | null): void => listDrag.registerDraggingItem(node, list)}
           onDragCb={listDrag.onDragItem}
-          isDraggingOver={listDrag.draggingOverIds.has(list.id)}
           isDraggingAllowed={isDraggingAllowed}
           isCardDragAllowed={isCardDragAllowed}
           cardUseDrag={cardDrag}
