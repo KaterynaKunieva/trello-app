@@ -3,7 +3,6 @@ import IBoard from '../types/board.types';
 import { normalizePositions, PositionsDto } from '../../dnd/utils/reorder';
 import { boardService } from './board.service';
 import { Id, UpdateUsersDto } from '../../../common/interfaces/common';
-import { isValidAvatarUser } from '../../../common/utils/users';
 import { UpdateBoardDto } from '../types/board.dto';
 import { CreateListDto, UpdateListDto } from '../../lists/types/list.dto';
 import IList from '../../lists/types/list.types';
@@ -40,13 +39,6 @@ export const fetchBoard = createAsyncThunk<IBoard, Id>('board/fetchBoard', async
 
   const sortedBoard = {
     ...data,
-    users: (data.users || []).filter(isValidAvatarUser),
-    custom: data.custom
-      ? {
-          ...data.custom,
-          ...(Array.isArray(data.custom.users) ? { users: data.custom.users.filter(isValidAvatarUser) } : {}),
-        }
-      : data.custom,
     lists: normalizePositions(normalizedLists || []),
   };
 

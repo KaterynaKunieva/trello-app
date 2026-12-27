@@ -65,7 +65,7 @@ function BoardContent(): React.JSX.Element {
     <div className={classes.board} style={{ background: backgroundValue }}>
       <BoardHeader
         title={boardData.title}
-        users={boardData.custom?.users}
+        users={boardData.custom.users}
         currentUser={currentUser}
         onToggleJoin={handleToggleBoardMember}
         editForm={editForm}

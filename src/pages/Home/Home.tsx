@@ -36,9 +36,7 @@ function Home(): React.JSX.Element {
       <div className={classes.boards}>
         {boards.length > 0 ? (
           boards.map((board) => {
-            const background = board.custom?.background
-              ? getCssBackground(board.custom.background.toString())
-              : undefined;
+            const background = board.custom.background ? getCssBackground(board.custom.background) : undefined;
 
             return (
               <Link to={`/board/${board.id}`} key={board.id} className={classes.board}>
