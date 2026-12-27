@@ -1,6 +1,19 @@
 import React, { type ReactNode } from 'react';
 
+const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']); // XSS security
+
+function isSafeLink(url: string): boolean {
+  try {
+    const { protocol } = new URL(url.trim());
+    return ALLOWED_PROTOCOLS.has(protocol);
+  } catch {
+    return false;
+  }
+}
+
 function buildHyperlink(keyIndex: number, url: string, content?: ReactNode): ReactNode {
+  if (!isSafeLink(url)) return null;
+
   return (
     <a
       key={`md-${keyIndex}`}
@@ -27,8 +40,10 @@ const parseUrl: RuleHandler = (text, i) => {
     end++;
   }
   const url = text.slice(i, end);
+  const node = buildHyperlink(i, url);
+  if (!node) return null;
   return {
-    node: buildHyperlink(i, url),
+    node,
     nextIndex: end,
   };
 };
@@ -61,8 +76,10 @@ const RULES: Record<string, RuleHandler> = {
 
     const label = text.slice(i + 1, closeBracket);
     const url = text.slice(closeBracket + 2, closeParen);
+    const node = buildHyperlink(i, url, label);
+    if (!node) return null;
     return {
-      node: buildHyperlink(i, url, label),
+      node,
       nextIndex: closeParen + 1,
     };
   },

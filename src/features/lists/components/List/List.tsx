@@ -137,7 +137,9 @@ function List({
           {listJSX}
         </Draggable>
       ) : (
-        <div className={`${classes.list} ${isDraggingOver ? classes.isDraggingOver : ''}`}>{listJSX}</div>
+        <div ref={registerList} className={`${classes.list} ${isDraggingOver ? classes.isDraggingOver : ''}`}>
+          {listJSX}
+        </div>
       )}
     </div>
   );

@@ -18,12 +18,19 @@ export function setupAuthInterceptors(dispatch: AppDispatch): void {
 
     try {
       const newTokens = await authService.refresh({ refreshToken: currentRefreshToken });
-      tokenStorage.store(newTokens);
-      dispatch(tokensRefreshed(newTokens));
-      return newTokens;
+      // tokens must be the same, if user didn't logged out or changed account
+      if (tokenStorage.get()?.refreshToken === currentRefreshToken) {
+        tokenStorage.store(newTokens);
+        dispatch(tokensRefreshed(newTokens));
+        return newTokens;
+      }
+      throw new Error('User state changed');
     } catch (refreshErr: unknown) {
-      dispatch(logoutThunk());
-      throw refreshErr;
+      // if account state is the same - logout
+      if (tokenStorage.get()?.refreshToken === currentRefreshToken) {
+        dispatch(logoutThunk());
+      }
+      throw refreshErr; // cancel retry
     }
   };
 

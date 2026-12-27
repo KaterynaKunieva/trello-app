@@ -19,17 +19,23 @@ const initialState: AuthState = {
 export const login = createAsyncThunk(
   'auth/login',
   async (data: CredentialsDto): Promise<{ user: UserDto; tokens: TokensDto }> => {
-    const tokens = await authService.login(data);
-    tokenStorage.store(tokens);
-    const users = await authService.getUser(data.email);
-    const user = users[0];
-    if (user) {
+    try {
+      const tokens = await authService.login(data);
+      tokenStorage.store(tokens);
+      const users = await authService.getUser(data.email);
+      const user = users[0];
+      if (!user) {
+        throw new Error('User not found');
+      }
       userStorage.store(user);
+      return {
+        user,
+        tokens,
+      };
+    } catch (err: unknown) {
+      tokenStorage.clear();
+      throw err;
     }
-    return {
-      user,
-      tokens,
-    };
   }
 );
 
