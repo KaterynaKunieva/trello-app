@@ -66,8 +66,8 @@ const REGISTER_VALIDATION_RULES: FormSchema<RegisterForm> = {
   email: EMAIL_CONFIG,
   password: {
     rules: [
+      pattern(/^\S*$/, { message: 'Spaces are not allowed in password' }),
       required(),
-      pattern(/^\S+$/, { message: 'Spaces are not allowed in password' }),
       minLength(MIN_PASSWORD_LENGTH, {
         message: `Password must be at least ${MIN_PASSWORD_LENGTH} symbols`,
         severity: 'error',

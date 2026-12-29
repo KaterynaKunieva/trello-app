@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import classes from './auth.module.scss';
 import { useAppDispatch } from '../../app/hooks';
@@ -12,6 +12,7 @@ import Button from '../../common/components/UI/Button/Button';
 import { extractErrorMessage } from '../../common/utils/errors';
 
 function Login(): React.JSX.Element {
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const { validation, isLoading, submit, getFieldProps } = useSubmitForm(
     DEFAULT_LOGIN_VALUES,
@@ -29,7 +30,7 @@ function Login(): React.JSX.Element {
     <div className={classes.authPage}>
       <div className={classes.container}>
         <h1 className={classes.title}>Login</h1>
-        <form className={classes.form} onSubmit={submit}>
+        <form className={classes.form} onSubmit={submit} noValidate>
           <Input text="Email" type="email" className={classes.input} autoComplete="email" {...getFieldProps('email')} />
           <Input
             text="Password"
@@ -43,7 +44,10 @@ function Login(): React.JSX.Element {
           </Button>
         </form>
         <p className={classes.formText}>
-          Do not have an account <Link to="/register">Register</Link>
+          Do not have an account{' '}
+          <Link to="/register" state={location.state}>
+            Register
+          </Link>
         </p>
       </div>
     </div>

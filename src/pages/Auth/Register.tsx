@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import classes from './auth.module.scss';
 import Input from '../../common/components/UI/Input/Input';
@@ -18,6 +18,7 @@ import { extractErrorMessage } from '../../common/utils/errors';
 import TextError from '../../common/components/UI/TextError/TextError';
 
 function Register(): React.JSX.Element {
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { values, validation, isLoading, submit, getFieldProps } = useSubmitForm(
@@ -33,7 +34,7 @@ function Register(): React.JSX.Element {
         ).unwrap();
         if (result.autoLoginFailed) {
           toast.error(result.message);
-          navigate('/login', { replace: true });
+          navigate('/login', { replace: true, state: location.state });
         }
       } catch (err: unknown) {
         toast.error(`Registration failed: ${extractErrorMessage(err)}`);
@@ -48,15 +49,8 @@ function Register(): React.JSX.Element {
     <div className={classes.authPage}>
       <div className={classes.container}>
         <h1 className={classes.title}>Register</h1>
-        <form className={classes.form} onSubmit={submit}>
-          <Input
-            text="Email"
-            type="email"
-            className={classes.input}
-            autoComplete="email"
-            formNoValidate
-            {...getFieldProps('email')}
-          />
+        <form className={classes.form} onSubmit={submit} noValidate>
+          <Input text="Email" type="email" className={classes.input} autoComplete="email" {...getFieldProps('email')} />
           <div className={classes.passwordField}>
             <Input
               text="Password"
@@ -102,7 +96,10 @@ function Register(): React.JSX.Element {
           </Button>
         </form>
         <p className={classes.formText}>
-          Already have an account? <Link to="/login">Login</Link>
+          Already have an account?{' '}
+          <Link to="/login" state={location.state}>
+            Login
+          </Link>
         </p>
       </div>
     </div>

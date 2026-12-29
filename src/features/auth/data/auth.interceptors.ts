@@ -7,7 +7,7 @@ import { authService } from './auth.service';
 import { logoutThunk, tokensRefreshed } from './auth.slice';
 
 export function setupAuthInterceptors(dispatch: AppDispatch): void {
-  let refreshPromise: Promise<TokensDto> | null = null;
+  let refreshPromise: Promise<TokensDto> | null = null; // singleton to control duplicate requests
 
   const refreshTokens = async (): Promise<TokensDto> => {
     const currentRefreshToken = tokenStorage.get()?.refreshToken;
@@ -52,11 +52,16 @@ export function setupAuthInterceptors(dispatch: AppDispatch): void {
     }
 
     try {
-      // start refreshing only if it not started yet
-      refreshPromise ??= refreshTokens().finally(() => {
-        refreshPromise = null;
-      });
-      await refreshPromise;
+      // refresh only if not refreshed yet
+      const actualToken = tokenStorage.get()?.token;
+      if (!actualToken) throw err;
+      const tokenInRequest = err.config.headers.get('Authorization')?.toString().replace('Bearer ', '');
+      if (actualToken === tokenInRequest) {
+        refreshPromise ??= refreshTokens().finally(() => {
+          refreshPromise = null;
+        });
+        await refreshPromise;
+      }
     } catch {
       throw err;
     }
